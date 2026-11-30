@@ -574,9 +574,6 @@ check_PROGRAMS =
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__addsf3.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__divdf3.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__divsf3.c \
-@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__eqdf2.c \
-@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__eqsf2.c \
-@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__extendsfdf2.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__fixdfsi.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__fixsfsi.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__fixunsdfsi.c \
@@ -591,12 +588,10 @@ check_PROGRAMS =
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__negsf2.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__subdf3.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__subsf3.c \
-@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__truncdfsf2.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/isinf.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/isnan.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/cxxglue.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__dosbase.c \
-@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__unorddf2.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/__mathieeedoubbas.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/abort.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/basename.c \
@@ -1790,9 +1785,6 @@ am__objects_51 = libc/ssp/libc_a-chk_fail.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__addsf3.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__divdf3.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__divsf3.$(OBJEXT) \
-@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__eqdf2.$(OBJEXT) \
-@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__eqsf2.$(OBJEXT) \
-@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__extendsfdf2.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__fixdfsi.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__fixsfsi.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__fixunsdfsi.$(OBJEXT) \
@@ -1807,12 +1799,10 @@ am__objects_51 = libc/ssp/libc_a-chk_fail.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__negsf2.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__subdf3.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__subsf3.$(OBJEXT) \
-@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__truncdfsf2.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-isinf.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-isnan.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-cxxglue.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__dosbase.$(OBJEXT) \
-@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__unorddf2.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-__mathieeedoubbas.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-abort.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-basename.$(OBJEXT) \
@@ -7689,15 +7679,6 @@ libc/sys/amigaos/libc_a-__divdf3.$(OBJEXT):  \
 libc/sys/amigaos/libc_a-__divsf3.$(OBJEXT):  \
 	libc/sys/amigaos/$(am__dirstamp) \
 	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
-libc/sys/amigaos/libc_a-__eqdf2.$(OBJEXT):  \
-	libc/sys/amigaos/$(am__dirstamp) \
-	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
-libc/sys/amigaos/libc_a-__eqsf2.$(OBJEXT):  \
-	libc/sys/amigaos/$(am__dirstamp) \
-	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
-libc/sys/amigaos/libc_a-__extendsfdf2.$(OBJEXT):  \
-	libc/sys/amigaos/$(am__dirstamp) \
-	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
 libc/sys/amigaos/libc_a-__fixdfsi.$(OBJEXT):  \
 	libc/sys/amigaos/$(am__dirstamp) \
 	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
@@ -7740,9 +7721,6 @@ libc/sys/amigaos/libc_a-__subdf3.$(OBJEXT):  \
 libc/sys/amigaos/libc_a-__subsf3.$(OBJEXT):  \
 	libc/sys/amigaos/$(am__dirstamp) \
 	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
-libc/sys/amigaos/libc_a-__truncdfsf2.$(OBJEXT):  \
-	libc/sys/amigaos/$(am__dirstamp) \
-	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
 libc/sys/amigaos/libc_a-isinf.$(OBJEXT):  \
 	libc/sys/amigaos/$(am__dirstamp) \
 	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
@@ -7753,9 +7731,6 @@ libc/sys/amigaos/libc_a-cxxglue.$(OBJEXT):  \
 	libc/sys/amigaos/$(am__dirstamp) \
 	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
 libc/sys/amigaos/libc_a-__dosbase.$(OBJEXT):  \
-	libc/sys/amigaos/$(am__dirstamp) \
-	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
-libc/sys/amigaos/libc_a-__unorddf2.$(OBJEXT):  \
 	libc/sys/amigaos/$(am__dirstamp) \
 	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
 libc/sys/amigaos/libc_a-__mathieeedoubbas.$(OBJEXT):  \
@@ -14561,9 +14536,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__divdf3.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__divsf3.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__dosbase.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__eqdf2.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__eqsf2.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__extendsfdf2.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__fixdfsi.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__fixsfsi.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__fixunsdfsi.Po@am__quote@
@@ -14583,8 +14555,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__stdiowin.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__subdf3.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__subsf3.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__truncdfsf2.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-__unorddf2.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-abort.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-basename.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-callocr.Po@am__quote@
@@ -32268,48 +32238,6 @@ libc/sys/amigaos/libc_a-__divsf3.obj: libc/sys/amigaos/__divsf3.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-__divsf3.obj `if test -f 'libc/sys/amigaos/__divsf3.c'; then $(CYGPATH_W) 'libc/sys/amigaos/__divsf3.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/__divsf3.c'; fi`
 
-libc/sys/amigaos/libc_a-__eqdf2.o: libc/sys/amigaos/__eqdf2.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-__eqdf2.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-__eqdf2.Tpo -c -o libc/sys/amigaos/libc_a-__eqdf2.o `test -f 'libc/sys/amigaos/__eqdf2.c' || echo '$(srcdir)/'`libc/sys/amigaos/__eqdf2.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-__eqdf2.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-__eqdf2.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/__eqdf2.c' object='libc/sys/amigaos/libc_a-__eqdf2.o' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-__eqdf2.o `test -f 'libc/sys/amigaos/__eqdf2.c' || echo '$(srcdir)/'`libc/sys/amigaos/__eqdf2.c
-
-libc/sys/amigaos/libc_a-__eqdf2.obj: libc/sys/amigaos/__eqdf2.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-__eqdf2.obj -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-__eqdf2.Tpo -c -o libc/sys/amigaos/libc_a-__eqdf2.obj `if test -f 'libc/sys/amigaos/__eqdf2.c'; then $(CYGPATH_W) 'libc/sys/amigaos/__eqdf2.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/__eqdf2.c'; fi`
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-__eqdf2.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-__eqdf2.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/__eqdf2.c' object='libc/sys/amigaos/libc_a-__eqdf2.obj' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-__eqdf2.obj `if test -f 'libc/sys/amigaos/__eqdf2.c'; then $(CYGPATH_W) 'libc/sys/amigaos/__eqdf2.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/__eqdf2.c'; fi`
-
-libc/sys/amigaos/libc_a-__eqsf2.o: libc/sys/amigaos/__eqsf2.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-__eqsf2.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-__eqsf2.Tpo -c -o libc/sys/amigaos/libc_a-__eqsf2.o `test -f 'libc/sys/amigaos/__eqsf2.c' || echo '$(srcdir)/'`libc/sys/amigaos/__eqsf2.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-__eqsf2.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-__eqsf2.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/__eqsf2.c' object='libc/sys/amigaos/libc_a-__eqsf2.o' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-__eqsf2.o `test -f 'libc/sys/amigaos/__eqsf2.c' || echo '$(srcdir)/'`libc/sys/amigaos/__eqsf2.c
-
-libc/sys/amigaos/libc_a-__eqsf2.obj: libc/sys/amigaos/__eqsf2.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-__eqsf2.obj -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-__eqsf2.Tpo -c -o libc/sys/amigaos/libc_a-__eqsf2.obj `if test -f 'libc/sys/amigaos/__eqsf2.c'; then $(CYGPATH_W) 'libc/sys/amigaos/__eqsf2.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/__eqsf2.c'; fi`
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-__eqsf2.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-__eqsf2.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/__eqsf2.c' object='libc/sys/amigaos/libc_a-__eqsf2.obj' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-__eqsf2.obj `if test -f 'libc/sys/amigaos/__eqsf2.c'; then $(CYGPATH_W) 'libc/sys/amigaos/__eqsf2.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/__eqsf2.c'; fi`
-
-libc/sys/amigaos/libc_a-__extendsfdf2.o: libc/sys/amigaos/__extendsfdf2.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-__extendsfdf2.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-__extendsfdf2.Tpo -c -o libc/sys/amigaos/libc_a-__extendsfdf2.o `test -f 'libc/sys/amigaos/__extendsfdf2.c' || echo '$(srcdir)/'`libc/sys/amigaos/__extendsfdf2.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-__extendsfdf2.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-__extendsfdf2.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/__extendsfdf2.c' object='libc/sys/amigaos/libc_a-__extendsfdf2.o' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-__extendsfdf2.o `test -f 'libc/sys/amigaos/__extendsfdf2.c' || echo '$(srcdir)/'`libc/sys/amigaos/__extendsfdf2.c
-
-libc/sys/amigaos/libc_a-__extendsfdf2.obj: libc/sys/amigaos/__extendsfdf2.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-__extendsfdf2.obj -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-__extendsfdf2.Tpo -c -o libc/sys/amigaos/libc_a-__extendsfdf2.obj `if test -f 'libc/sys/amigaos/__extendsfdf2.c'; then $(CYGPATH_W) 'libc/sys/amigaos/__extendsfdf2.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/__extendsfdf2.c'; fi`
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-__extendsfdf2.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-__extendsfdf2.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/__extendsfdf2.c' object='libc/sys/amigaos/libc_a-__extendsfdf2.obj' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-__extendsfdf2.obj `if test -f 'libc/sys/amigaos/__extendsfdf2.c'; then $(CYGPATH_W) 'libc/sys/amigaos/__extendsfdf2.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/__extendsfdf2.c'; fi`
-
 libc/sys/amigaos/libc_a-__fixdfsi.o: libc/sys/amigaos/__fixdfsi.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-__fixdfsi.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-__fixdfsi.Tpo -c -o libc/sys/amigaos/libc_a-__fixdfsi.o `test -f 'libc/sys/amigaos/__fixdfsi.c' || echo '$(srcdir)/'`libc/sys/amigaos/__fixdfsi.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-__fixdfsi.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-__fixdfsi.Po
@@ -32506,20 +32434,6 @@ libc/sys/amigaos/libc_a-__subsf3.obj: libc/sys/amigaos/__subsf3.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-__subsf3.obj `if test -f 'libc/sys/amigaos/__subsf3.c'; then $(CYGPATH_W) 'libc/sys/amigaos/__subsf3.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/__subsf3.c'; fi`
 
-libc/sys/amigaos/libc_a-__truncdfsf2.o: libc/sys/amigaos/__truncdfsf2.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-__truncdfsf2.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-__truncdfsf2.Tpo -c -o libc/sys/amigaos/libc_a-__truncdfsf2.o `test -f 'libc/sys/amigaos/__truncdfsf2.c' || echo '$(srcdir)/'`libc/sys/amigaos/__truncdfsf2.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-__truncdfsf2.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-__truncdfsf2.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/__truncdfsf2.c' object='libc/sys/amigaos/libc_a-__truncdfsf2.o' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-__truncdfsf2.o `test -f 'libc/sys/amigaos/__truncdfsf2.c' || echo '$(srcdir)/'`libc/sys/amigaos/__truncdfsf2.c
-
-libc/sys/amigaos/libc_a-__truncdfsf2.obj: libc/sys/amigaos/__truncdfsf2.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-__truncdfsf2.obj -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-__truncdfsf2.Tpo -c -o libc/sys/amigaos/libc_a-__truncdfsf2.obj `if test -f 'libc/sys/amigaos/__truncdfsf2.c'; then $(CYGPATH_W) 'libc/sys/amigaos/__truncdfsf2.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/__truncdfsf2.c'; fi`
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-__truncdfsf2.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-__truncdfsf2.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/__truncdfsf2.c' object='libc/sys/amigaos/libc_a-__truncdfsf2.obj' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-__truncdfsf2.obj `if test -f 'libc/sys/amigaos/__truncdfsf2.c'; then $(CYGPATH_W) 'libc/sys/amigaos/__truncdfsf2.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/__truncdfsf2.c'; fi`
-
 libc/sys/amigaos/libc_a-isinf.o: libc/sys/amigaos/isinf.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-isinf.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-isinf.Tpo -c -o libc/sys/amigaos/libc_a-isinf.o `test -f 'libc/sys/amigaos/isinf.c' || echo '$(srcdir)/'`libc/sys/amigaos/isinf.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-isinf.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-isinf.Po
@@ -32575,20 +32489,6 @@ libc/sys/amigaos/libc_a-__dosbase.obj: libc/sys/amigaos/__dosbase.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/__dosbase.c' object='libc/sys/amigaos/libc_a-__dosbase.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-__dosbase.obj `if test -f 'libc/sys/amigaos/__dosbase.c'; then $(CYGPATH_W) 'libc/sys/amigaos/__dosbase.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/__dosbase.c'; fi`
-
-libc/sys/amigaos/libc_a-__unorddf2.o: libc/sys/amigaos/__unorddf2.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-__unorddf2.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-__unorddf2.Tpo -c -o libc/sys/amigaos/libc_a-__unorddf2.o `test -f 'libc/sys/amigaos/__unorddf2.c' || echo '$(srcdir)/'`libc/sys/amigaos/__unorddf2.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-__unorddf2.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-__unorddf2.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/__unorddf2.c' object='libc/sys/amigaos/libc_a-__unorddf2.o' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-__unorddf2.o `test -f 'libc/sys/amigaos/__unorddf2.c' || echo '$(srcdir)/'`libc/sys/amigaos/__unorddf2.c
-
-libc/sys/amigaos/libc_a-__unorddf2.obj: libc/sys/amigaos/__unorddf2.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-__unorddf2.obj -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-__unorddf2.Tpo -c -o libc/sys/amigaos/libc_a-__unorddf2.obj `if test -f 'libc/sys/amigaos/__unorddf2.c'; then $(CYGPATH_W) 'libc/sys/amigaos/__unorddf2.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/__unorddf2.c'; fi`
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-__unorddf2.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-__unorddf2.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/__unorddf2.c' object='libc/sys/amigaos/libc_a-__unorddf2.obj' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-__unorddf2.obj `if test -f 'libc/sys/amigaos/__unorddf2.c'; then $(CYGPATH_W) 'libc/sys/amigaos/__unorddf2.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/__unorddf2.c'; fi`
 
 libc/sys/amigaos/libc_a-__mathieeedoubbas.o: libc/sys/amigaos/__mathieeedoubbas.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-__mathieeedoubbas.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-__mathieeedoubbas.Tpo -c -o libc/sys/amigaos/libc_a-__mathieeedoubbas.o `test -f 'libc/sys/amigaos/__mathieeedoubbas.c' || echo '$(srcdir)/'`libc/sys/amigaos/__mathieeedoubbas.c
