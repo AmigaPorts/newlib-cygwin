@@ -40,6 +40,21 @@ $(BUILD_MULTISUBDIR)/newlib-crt0.o: %D%/crt0.o $(BUILD_MULTISUBDIR)
 	$(AM_V_GEN)ln $< $@ >/dev/null 2>/dev/null || cp $< $@
 endif
 
+## newlib-rcrt0.o is the startup file of pure programs (-resident and
+## -resident32).
+toollib_DATA += newlib-rcrt0.o
+newlib-rcrt0.o: %D%/rcrt0.o
+	$(AM_V_at)rm -f $@
+	$(AM_V_GEN)ln $< $@ >/dev/null 2>/dev/null || cp $< $@
+%D%/rcrt0.o: stmp-targ-include %D%/crt0.c
+CLEANFILES += newlib-rcrt0.o
+if HAVE_MULTISUBDIR
+noinst_DATA += $(BUILD_MULTISUBDIR)/newlib-rcrt0.o
+$(BUILD_MULTISUBDIR)/newlib-rcrt0.o: %D%/rcrt0.o $(BUILD_MULTISUBDIR)
+	$(AM_V_at)rm -f $@
+	$(AM_V_GEN)ln $< $@ >/dev/null 2>/dev/null || cp $< $@
+endif
+
 ## threads.c is not in libc.a: gcc's -pthread links it as an object file,
 ## before libc, so that its locks are in the program instead of lock.c's.
 toollib_DATA += newlib-threads.o
