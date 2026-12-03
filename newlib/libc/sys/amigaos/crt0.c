@@ -10,13 +10,22 @@
 #pragma GCC optimize ("Os")
 
 #include <exec/exec.h>
+#include <dos/dos.h>
 #include <proto/dos.h>
 #include <dos/dosextens.h>
 #include <inline/exec.h>
+#include <stddef.h>
 #include <string.h>
 #include <reent.h>
 #include <stabs.h>
 #include "startup.h"
+
+/* rcrt0.c defines CRT0_RESIDENT for the startup file of pure programs
+   (-resident and -resident32), which only the base-relative multilibs
+   link.  */
+#if defined(CRT0_RESIDENT) && !defined(__pic__) && !defined(__PIC__)
+#undef CRT0_RESIDENT
+#endif
 
 /* no-toplevel-reorder keeps the source order: ____start must be the first
    code of the program, and the ___exit label must stay right before
@@ -66,17 +75,39 @@ char *__commandline;
 
 struct WBStartup *_WBenchMsg;
 
-#if defined(__pic__) || defined (__PIC__)
+#ifdef CRT0_RESIDENT
+/* The linker script sets these symbols' addresses: __data_size's to the
+   size of .data and .bss together, __a4_init's to the start of .data plus
+   0x7ffe, and __datadata_relocs's to the number of absolute pointers from
+   .data to .data, followed by their offsets in .data.  */
+extern char __far __data_size[];
+extern char __far __a4_init[];
+extern long __far __datadata_relocs[];
+
+/* This run's copy of .data and .bss.  */
+static char *instance_data;
+
+static char *copy_data(void);
+#elif defined(__pic__) || defined (__PIC__)
 /* The linker script sets this symbol's address, not its contents, to the
    size of .bss in bytes; __far keeps that address absolute.  */
 extern char __far __bss_init_size[];
 extern int _edata;
+#endif
+
+#if defined(__pic__) || defined (__PIC__)
 void __restore_a4(void);
 __saveds
 #endif
 
-__entrypoint __regargs void ____start(unsigned long cmdlen, char *cmdline, int sp asm("sp")) {
-#if defined(__pic__) || defined (__PIC__)
+__entrypoint __regargs int ____start(unsigned long cmdlen, char *cmdline, int sp asm("sp")) {
+#ifdef CRT0_RESIDENT
+	char *a4 = copy_data();
+	if (!a4)
+		return ERROR_NO_FREE_STORE;
+	asm volatile("move.l %0,a4" :: "r"(a4));
+	instance_data = a4 - 0x7ffe;
+#elif defined(__pic__) || defined (__PIC__)
 	asm("lea ___a4_init,a4");
 	memset(&_edata, 0, (unsigned long)__bss_init_size);
 
@@ -98,7 +129,46 @@ __entrypoint __regargs void ____start(unsigned long cmdlen, char *cmdline, int s
 	exit(main(__argc, __argv));
 }
 
-#if defined(__pic__) || defined (__PIC__)
+#ifdef CRT0_RESIDENT
+/* Gives this run its own copy of .data and .bss, relocated, and stores
+   its a4 in the task's tc_TrapData, where __restore_a4 finds it.  Returns
+   that a4, or 0 without memory for the copy.  Nothing here may use a4,
+   which still points to the shared data.  */
+static char *copy_data(void) {
+	struct ExecBase *SysBase = *(struct ExecBase **) 4;
+	struct Process *task = (struct Process *) SysBase->ThisTask;
+	char *data = __a4_init - 0x7ffe;
+	unsigned long size = (unsigned long) __data_size;
+	char *copy = AllocMem(size, MEMF_CLEAR);
+
+	if (!copy) {
+		if (!task->pr_CLI) {
+			WaitPort(&task->pr_MsgPort);
+			struct Message *msg = GetMsg(&task->pr_MsgPort);
+			Forbid();
+			ReplyMsg(msg);
+		}
+		return 0;
+	}
+
+	CopyMemQuick(data, copy, size);
+	long *reloc = __datadata_relocs;
+	long n = *reloc++;
+	while (n--)
+		*(long *) (copy + *reloc++) -= data - copy;
+
+	task->pr_Task.tc_TrapData = copy + 0x7ffe;
+	return copy + 0x7ffe;
+}
+
+void __entrypoint __restore_a4(void) {
+	asm("move.l 4:W,a4\n\t"
+	    "move.l %c0(a4),a4\n\t"
+	    "move.l %c1(a4),a4"
+	    :: "i"(offsetof(struct ExecBase, ThisTask)),
+	       "i"(offsetof(struct Task, tc_TrapData)));
+}
+#elif defined(__pic__) || defined (__PIC__)
 void __entrypoint __restore_a4(void) {
 	asm("lea ___a4_init,a4");
 }
@@ -156,12 +226,20 @@ __entrypoint __stdargs int __crt0_exit(int rc) {
 	}
 	callfuncs(&__EXIT_LIST__[0] + 1, -1);
 
-	if (_WBenchMsg) {
+	struct WBStartup *wbmsg = _WBenchMsg;
+	int savedSp = __savedSp;
+#ifdef CRT0_RESIDENT
+	/* This run's data is freed: from here on, SysBase comes from address 4.  */
+	struct ExecBase *SysBase = *(struct ExecBase **) 4;
+	FreeMem(instance_data, (unsigned long) __data_size);
+#endif
+
+	if (wbmsg) {
 		Forbid();
-		ReplyMsg((struct Message *) _WBenchMsg);
+		ReplyMsg((struct Message *) wbmsg);
 	}
 
-	asm("move.l %0,sp"::"r"(__savedSp));
+	asm("move.l %0,sp"::"r"(savedSp));
 	return __d7;
 }
 
