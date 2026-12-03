@@ -84,7 +84,12 @@ extern char __far __data_size[];
 extern char __far __a4_init[];
 extern long __far __datadata_relocs[];
 
-/* This run's copy of .data and .bss.  */
+/* The size of the copy, in whole longwords for CopyMemQuick().  The data
+   hunk is a whole number of longwords, so the copy doesn't read past it.  */
+#define DATA_SIZE (((unsigned long) __data_size + 3) & ~3UL)
+
+/* This run's copy of .data and .bss.  The longword after it keeps the
+   task's tc_TrapData from before, which the exit puts back.  */
 static char *instance_data;
 
 static char *copy_data(void);
@@ -97,6 +102,10 @@ extern int _edata;
 
 #if defined(__pic__) || defined (__PIC__)
 void __restore_a4(void);
+#endif
+/* Not in a pure program: there __restore_a4 reads tc_TrapData, which
+   copy_data() has yet to set.  */
+#if (defined(__pic__) || defined (__PIC__)) && !defined(CRT0_RESIDENT)
 __saveds
 #endif
 
@@ -105,7 +114,8 @@ __entrypoint __regargs int ____start(unsigned long cmdlen, char *cmdline, int sp
 	char *a4 = copy_data();
 	if (!a4)
 		return ERROR_NO_FREE_STORE;
-	asm volatile("move.l %0,a4" :: "r"(a4));
+	/* "memory": every store from here on goes to the copy.  */
+	asm volatile("move.l %0,a4" :: "r"(a4) : "memory");
 	instance_data = a4 - 0x7ffe;
 #elif defined(__pic__) || defined (__PIC__)
 	asm("lea ___a4_init,a4");
@@ -131,15 +141,15 @@ __entrypoint __regargs int ____start(unsigned long cmdlen, char *cmdline, int sp
 
 #ifdef CRT0_RESIDENT
 /* Gives this run its own copy of .data and .bss, relocated, and stores
-   its a4 in the task's tc_TrapData, where __restore_a4 finds it.  Returns
-   that a4, or 0 without memory for the copy.  Nothing here may use a4,
-   which still points to the shared data.  */
+   its a4 in the task's tc_TrapData, where __restore_a4 finds it, and the
+   field's old value after the copy.  Returns that a4, or 0 without memory
+   for the copy.  Nothing here may use a4, which isn't set up yet.  */
 static char *copy_data(void) {
 	struct ExecBase *SysBase = *(struct ExecBase **) 4;
 	struct Process *task = (struct Process *) SysBase->ThisTask;
 	char *data = __a4_init - 0x7ffe;
-	unsigned long size = (unsigned long) __data_size;
-	char *copy = AllocMem(size, MEMF_CLEAR);
+	unsigned long size = DATA_SIZE;
+	char *copy = AllocMem(size + sizeof(APTR), MEMF_CLEAR);
 
 	if (!copy) {
 		if (!task->pr_CLI) {
@@ -157,6 +167,7 @@ static char *copy_data(void) {
 	while (n--)
 		*(long *) (copy + *reloc++) -= data - copy;
 
+	*(APTR *) (copy + size) = task->pr_Task.tc_TrapData;
 	task->pr_Task.tc_TrapData = copy + 0x7ffe;
 	return copy + 0x7ffe;
 }
@@ -229,9 +240,11 @@ __entrypoint __stdargs int __crt0_exit(int rc) {
 	struct WBStartup *wbmsg = _WBenchMsg;
 	int savedSp = __savedSp;
 #ifdef CRT0_RESIDENT
-	/* This run's data is freed: from here on, SysBase comes from address 4.  */
+	/* The task gets its tc_TrapData back, and this run's data is freed: from
+	   here on, SysBase comes from address 4.  */
 	struct ExecBase *SysBase = *(struct ExecBase **) 4;
-	FreeMem(instance_data, (unsigned long) __data_size);
+	SysBase->ThisTask->tc_TrapData = *(APTR *) (instance_data + DATA_SIZE);
+	FreeMem(instance_data, DATA_SIZE + sizeof(APTR));
 #endif
 
 	if (wbmsg) {
