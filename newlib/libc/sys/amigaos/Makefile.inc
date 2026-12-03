@@ -23,6 +23,10 @@ libc_a_SOURCES += \
 	%D%/cfreer.c %D%/freer.c %D%/malignr.c %D%/mallinfor.c %D%/malloptr.c \
 	%D%/mallstatsr.c %D%/msizer.c %D%/pvallocr.c %D%/vallocr.c
 
+## environ starts with the process's local variables: this replaces stdlib's
+## object of the same name, as above.
+libc_a_SOURCES += %D%/environ.c
+
 ## The startup file is installed as newlib-crt0.o, not crt0.o: on this
 ## target crt0.o, bcrt0.o and friends are ixemul's, and a crt0.o in the
 ## multilib directories shadowed ixemul's flat ixemul/lib/crt0.o in gcc's
