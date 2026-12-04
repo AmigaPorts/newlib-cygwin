@@ -41,12 +41,17 @@ ANSI C, POSIX.
 	double y;
 #endif
 {
-  if (__fpclassifyd(x) == FP_NAN)
+  if (QUIET_GREATER(y, x))
+    return x;
+  if (QUIET_GREATER(x, y))
     return y;
+  /* Equal or unordered.  */
   if (__fpclassifyd(y) == FP_NAN)
     return x;
-  
-  return x < y ? x : y;
+  if (__fpclassifyd(x) == FP_NAN)
+    return y;
+  /* -0 is smaller than +0, as in other C libraries.  */
+  return signbit (x) ? x : y;
 }
 
 #endif /* _DOUBLE_IS_32BITS */

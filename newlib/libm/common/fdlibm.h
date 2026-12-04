@@ -387,6 +387,14 @@ do {								\
 #define SAFE_RIGHT_SHIFT(op,amt)				\
   (((amt) < 8 * sizeof(op)) ? ((op) >> (amt)) : 0)
 
+/* x > y without FE_INVALID for a quiet NaN.  m68k soft float raises no
+   exceptions, and its isgreater() takes one more call.  */
+#if defined(__m68k__) && !defined(__HAVE_68881__)
+#define QUIET_GREATER(x,y) ((x) > (y))
+#else
+#define QUIET_GREATER(x,y) isgreater(x,y)
+#endif
+
 #ifdef  _COMPLEX_H
 
 /*
