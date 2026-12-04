@@ -35,6 +35,7 @@ THIS SOFTWARE.
 #include <string.h>
 #include "mprec.h"
 #include "gdtoa.h"
+#include "../locale/setlocale.h"
 
 #include "locale.h"
 
@@ -1155,5 +1156,61 @@ _strtodg_l (struct _reent *p, const char *s00, char **se, FPI *fpi, Long *exp,
 		}
 	return irv;
 	}
+
+#ifndef _REENT_ONLY
+
+/* strtof() rounds once, to float: a conversion to double and then to float
+ * would round twice, wrongly near the halfway points of float.  It is here
+ * rather than in strtod.c, so that a program that only reads doubles does
+ * not link this file.
+ */
+static float
+_strtof_l (struct _reent *ptr, const char *__restrict s00, char **__restrict se,
+	   locale_t loc)
+{
+  static FPI fpi = { 24, 1-127-24+1, 254-127-24+1, FPI_Round_near, SI };
+  __ULong bits[1];
+  Long exp;
+  union { __uint32_t i; float f; } u;
+  int k = _strtodg_l (ptr, s00, se, &fpi, &exp, bits, loc);
+
+  switch (k & STRTOG_Retmask) {
+  case STRTOG_Normal:
+    u.i = (bits[0] & 0x7fffff) | ((__uint32_t)(exp + 0x7f + 23) << 23);
+    break;
+  case STRTOG_Denormal:
+    u.i = bits[0];
+    break;
+  case STRTOG_Infinite:
+    u.i = 0x7f800000;
+    break;
+  case STRTOG_NaNbits:
+    /* A quiet NaN, with the bits of nan(...) */
+    u.i = 0x7fc00000 | (bits[0] & 0x3fffff);
+    break;
+  case STRTOG_NaN:
+    u.f = __builtin_nanf ("");
+    break;
+  default:
+    u.i = 0;
+  }
+  if (k & STRTOG_Neg)
+    u.i |= 0x80000000;
+  return u.f;
+}
+
+float
+strtof_l (const char *__restrict s00, char **__restrict se, locale_t loc)
+{
+  return _strtof_l (_REENT, s00, se, loc);
+}
+
+float
+strtof (const char *__restrict s00, char **__restrict se)
+{
+  return _strtof_l (_REENT, s00, se, __get_current_locale ());
+}
+
+#endif /* !_REENT_ONLY */
 
 #endif /* _HAVE_LONG_DOUBLE && !_LDBL_EQ_DBL */
