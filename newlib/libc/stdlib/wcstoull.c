@@ -151,6 +151,8 @@ _wcstoull_l (struct _reent *rptr, const wchar_t *nptr, wchar_t **endptr,
 
 	if(base < 0  ||  base == 1  ||  base > 36)  {
 		_REENT_ERRNO(rptr) = EINVAL;
+		if (endptr)
+			*endptr = (wchar_t *) nptr;
 		return(0ULL);
 	}
 	/*

@@ -138,6 +138,8 @@ _strtol_l (struct _reent *rptr, const char *__restrict nptr,
 
 	if (base < 0 || base == 1 || base > 36) {
 		errno = EINVAL;
+		if (endptr)
+			*endptr = (char *) nptr;
 		return 0;
 	}
 
