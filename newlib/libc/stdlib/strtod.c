@@ -239,6 +239,9 @@ ULtod (__ULong *L,
 }
 #endif /* !NO_HEX_FP */
 
+/* The significant digits that _strtod_l() keeps of a longer number.  */
+#define STRTOD_DIGITS 800
+
 double
 _strtod_l (struct _reent *ptr, const char *__restrict s00, char **__restrict se,
 	   locale_t loc)
@@ -249,6 +252,7 @@ _strtod_l (struct _reent *ptr, const char *__restrict s00, char **__restrict se,
 	int bb2, bb5, bbe, bd2, bd5, bbbits, bs2, c, decpt, dsign,
 		 e, e1, esign, i, j, k, nd, nd0, nf, nz, nz0, sign;
 	const char *s, *s0, *s1;
+	char *digits = NULL;
 	double aadj, adj;
 	U aadj1, rv, rv0;
 	Long L;
@@ -484,6 +488,28 @@ _strtod_l (struct _reent *ptr, const char *__restrict s00, char **__restrict se,
 
 	if (!nd0)
 		nd0 = nd;
+
+	/* The bignum arithmetic below takes time quadratic in nd.  A double
+	 * halfway between two others has at most 767 significant digits, so
+	 * the first STRTOD_DIGITS digits, with a 1 after them when a later
+	 * digit is not 0, round the same as all of them.  The copy has no
+	 * decimal point.  Without memory for it, all the digits are used.
+	 */
+	if (nd > STRTOD_DIGITS
+	    && (digits = _malloc_r (ptr, STRTOD_DIGITS + 1)) != NULL) {
+		int sticky = 0;
+
+		for (j = STRTOD_DIGITS; j < nd && !sticky; j++)
+			sticky = s0[j < nd0 ? j : j + dec_len] != '0';
+		for (j = 0; j < STRTOD_DIGITS; j++)
+			digits[j] = s0[j < nd0 ? j : j + dec_len];
+		if (sticky)
+			digits[j++] = '1';
+		e += nd - j;
+		e1 = e;
+		s0 = digits;
+		nd = nd0 = j;
+		}
 	k = nd < DBL_DIG + 1 ? nd : DBL_DIG + 1;
 	dval(rv) = y;
 	if (k > 9) {
@@ -1267,6 +1293,7 @@ _strtod_l (struct _reent *ptr, const char *__restrict s00, char **__restrict se,
 	Bfree(ptr,bd0);
 	Bfree(ptr,delta);
  ret:
+	_free_r (ptr, digits);
 	if (se)
 		*se = (char *)s;
 	return sign ? -dval(rv) : dval(rv);
