@@ -162,6 +162,42 @@ fnmatch(pattern, string, flags)
 	/* NOTREACHED */
 }
 
+/*
+ * Return nonzero if C is in the class named by the LEN chars at NAME,
+ * such as "alpha" in [:alpha:], zero if it is not or there is no such
+ * class.
+ */
+static int
+classmatch(const char *name, size_t len, int c)
+{
+	static const char classes[][7] = {
+		"alnum", "alpha", "blank", "cntrl", "digit", "graph",
+		"lower", "print", "punct", "space", "upper", "xdigit"
+	};
+	size_t i;
+
+	if (len >= sizeof(classes[0]))
+		return (0);
+	for (i = 0; i < sizeof(classes) / sizeof(classes[0]); i++)
+		if (strncmp(name, classes[i], len) == 0 && classes[i][len] == EOS)
+			break;
+	switch (i) {
+	case 0: return (isalnum(c));
+	case 1: return (isalpha(c));
+	case 2: return (isblank(c));
+	case 3: return (iscntrl(c));
+	case 4: return (isdigit(c));
+	case 5: return (isgraph(c));
+	case 6: return (islower(c));
+	case 7: return (isprint(c));
+	case 8: return (ispunct(c));
+	case 9: return (isspace(c));
+	case 10: return (isupper(c));
+	case 11: return (isxdigit(c));
+	}
+	return (0);
+}
+
 static int
 rangematch(
 	const char *pattern,
@@ -194,7 +230,38 @@ rangematch(
 	ok = 0;
 	c = *pattern++;
 	do {
-		if (c == '\\' && !(flags & FNM_NOESCAPE))
+		/*
+		 * A character class such as [:alpha:], a collating symbol
+		 * such as [.a.] or an equivalence class such as [=a=]
+		 * (POSIX.2 2.8.3.2).  Without its closing :], .] or =] the
+		 * bracket is no bracket expression, and its [ matches
+		 * itself.  Under FNM_CASEFOLD a class matches either case
+		 * of the char, as in musl.  With no collation tables, a
+		 * collating symbol or equivalence class of one char is that
+		 * char, and a longer one matches nothing.
+		 */
+		if (c == '[' && (*pattern == ':' || *pattern == '.' ||
+		    *pattern == '=')) {
+			const char term[] = { *pattern, ']', EOS };
+			const char *name = pattern + 1;
+			const char *end = strstr(name, term);
+
+			if (end == NULL)
+				return (RANGE_ERROR);
+			pattern = end + 2;
+			if (term[0] == ':') {
+				if (classmatch(name, end - name,
+				    (unsigned char)test) ||
+				    ((flags & FNM_CASEFOLD) &&
+				    classmatch(name, end - name,
+				    toupper((unsigned char)test))))
+					ok = 1;
+				continue;
+			}
+			if (end - name != 1)
+				continue;
+			c = *name;
+		} else if (c == '\\' && !(flags & FNM_NOESCAPE))
 			c = *pattern++;
 		if (c == EOS)
 			return (RANGE_ERROR);
