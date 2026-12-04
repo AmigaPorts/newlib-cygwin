@@ -145,7 +145,7 @@ gethex (struct _reent *ptr, const char **sp, const FPI *fpi,
 	Long *exp, _Bigint **bp, int sign, locale_t loc)
 {
 	_Bigint *b;
-	const unsigned char *decpt, *s0, *s, *s1;
+	const unsigned char *decpt, *s0, *s, *s1, *start;
 	int esign, havedig, irv, k, n, nbits, up, zret;
 	__ULong L, lostbits, *x;
 	Long e, e1;
@@ -161,7 +161,8 @@ gethex (struct _reent *ptr, const char **sp, const FPI *fpi,
 #endif
 
 	havedig = 0;
-	s0 = *(const unsigned char **)sp + 2;
+	start = *(const unsigned char **)sp;
+	s0 = start + 2;
 	while(s0[havedig] == '0')
 		havedig++;
 	s0 += havedig;
@@ -220,8 +221,12 @@ gethex (struct _reent *ptr, const char **sp, const FPI *fpi,
 		e += e1;
 	  }
 	*sp = (char*)s;
-	if (zret)
-		return havedig ? STRTOG_Zero : STRTOG_NoNumber;
+	if (zret) {
+		/* Without hex digits, the number is the 0 before the x.  */
+		if (!havedig)
+			*sp = (char *)start + 1;
+		return STRTOG_Zero;
+		}
 	n = s1 - s0 - 1;
 	for(k = 0; n > 7; n >>= 1)
 		k++;
