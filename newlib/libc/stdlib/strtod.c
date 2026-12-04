@@ -1321,6 +1321,10 @@ strtod (const char *__restrict s00, char **__restrict se)
   return _strtod_l (_REENT, s00, se, __get_current_locale ());
 }
 
+/* Where long double is not double, strtof() is in strtodg.c, which rounds
+ * once, to float.
+ */
+#if !defined(_HAVE_LONG_DOUBLE) || defined(_LDBL_EQ_DBL)
 float
 strtof_l (const char *__restrict s00, char **__restrict se, locale_t loc)
 {
@@ -1371,5 +1375,6 @@ strtof (const char *__restrict s00,
 #endif
   return retval;
 }
+#endif
 
 #endif
