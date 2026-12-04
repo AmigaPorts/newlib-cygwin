@@ -1468,18 +1468,17 @@ __SVFSCANF_R (struct _reent *rptr,
 	    }
 	  /*
 	   * If we had only a sign, it is no good; push back the sign.
-	   * If the number ends in `x', it was [sign] '0' 'x', so push back
-	   * the x and treat it as [sign] '0'.
+	   * [sign] '0' 'x' with no hex digit after it is no number either,
+	   * and stays read: C has scanf push back only one char.
 	   * Use of ungetc here and below assumes ASCII encoding; we are only
 	   * pushing back 7-bit characters, so casting to unsigned char is
 	   * not necessary.
 	   */
 	  if (flags & NDIGITS)
 	    {
-	      if (p > buf)
-		_ungetc_r (rptr, *--p, fp); /* [-+xX] */
-	      if (p == buf)
-		goto match_failure;
+	      if (p > buf && p[-1] != 'x' && p[-1] != 'X')
+		_ungetc_r (rptr, *--p, fp); /* [-+] */
+	      goto match_failure;
 	    }
 	  if ((flags & SUPPRESS) == 0)
 	    {
