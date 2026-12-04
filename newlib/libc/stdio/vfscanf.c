@@ -1008,6 +1008,8 @@ __SVFSCANF_R (struct _reent *rptr,
 	            {
                       if (n != 0)
                         goto input_failure;
+                      if (width != 0)
+                        goto match_failure;
                       break;
                     }
                 }
@@ -1030,11 +1032,7 @@ __SVFSCANF_R (struct _reent *rptr,
 		      width -= n;
 		      fp->_p += n;
 		      if (__srefill_r (rptr, fp))
-			{
-			  if (sum == 0)
-			    goto input_failure;
-			  break;
-			}
+			goto match_failure;
 		    }
 		  else
 		    {
@@ -1057,8 +1055,9 @@ __SVFSCANF_R (struct _reent *rptr,
 #endif
 		p = GET_ARG (N, ap, char *);
 	      r = _fread_r (rptr, p, 1, width, fp);
-	      if (r == 0)
-		goto input_failure;
+	      /* %c matches exactly width chars, and the first is there.  */
+	      if (r < width)
+		goto match_failure;
 #ifdef _WANT_IO_POSIX_EXTENSIONS
 	      shrink_m_ptr (char, p_p, r, width);
 #endif
