@@ -1868,9 +1868,8 @@ __SVFSCANF_R (struct _reent *rptr,
 		}
 	    }
 	  /*
-	   * If no digits, might be missing exponent digits
-	   * (just give back the exponent) or might be missing
-	   * regular digits, but had sign and/or decimal point.
+	   * If no digits, might be missing exponent digits or might be
+	   * missing regular digits, but had sign and/or decimal point.
 	   */
 	  if (flags & NDIGITS)
 	    {
@@ -1882,18 +1881,10 @@ __SVFSCANF_R (struct _reent *rptr,
 		      _ungetc_r (rptr, *--p, fp); /* [-+.] */
 		      --nread;
 		    }
-		  goto match_failure;
 		}
-	      /* just a bad exponent (e and maybe sign) */
-	      c = *--p;
-	      --nread;
-	      if (c != 'e' && c != 'E')
-		{
-		  _ungetc_r (rptr, c, fp); /* [-+] */
-		  c = *--p;
-		  --nread;
-		}
-	      _ungetc_r (rptr, c, fp); /* [eE] */
+	      /* An exponent without digits ("100e", "0x1p+") is no number,
+		 and stays read: C has scanf push back only one char.  */
+	      goto match_failure;
 	    }
 	  if ((flags & SUPPRESS) == 0)
 	    {
