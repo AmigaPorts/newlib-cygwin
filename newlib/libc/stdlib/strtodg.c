@@ -419,17 +419,23 @@ _strtodg_l (struct _reent *p, const char *s00, char **se, FPI *fpi, Long *exp,
 	int abe, abits, asub;
 	int bb0, bb2, bb5, bbe, bd2, bd5, bbbits, bs2, c, decpt, denorm;
 	int dsign, e, e1, e2, emin, esign, finished, i, inex, irv;
-	int j, k, nbits, nd, nd0, nf, nz, nz0, rd, rvbits, rve, rve1, sign;
+	int j, k, nbits, nd, nd0, ndmax, nf, nz, nz0, rd, rvbits, rve, rve1, sign;
 	int sudden_underflow;
 	const char *s, *s0, *s1;
+	char *digits = NULL;
 	//double adj, adj0, rv, tol;
 	double adj0, tol;
 	U adj, rv;
 	Long L;
 	__ULong y, z;
 	_Bigint *ab, *bb, *bb1, *bd, *bd0, *bs, *delta, *rvb, *rvb0;
+#ifdef __HAVE_LOCALE_INFO__
 	const char *decimal_point = __get_numeric_locale(loc)->decimal_point;
-	int dec_len = strlen (decimal_point);
+	const int dec_len = strlen (decimal_point);
+#else
+	const char *decimal_point = ".";
+	const int dec_len = 1;
+#endif
 
 	irv = STRTOG_Zero;
 	denorm = sign = nz0 = nz = 0;
@@ -624,6 +630,29 @@ _strtodg_l (struct _reent *p, const char *s00, char **se, FPI *fpi, Long *exp,
 
 	if (!nd0)
 		nd0 = nd;
+
+	/* The bignum arithmetic below takes time quadratic in nd.  A number
+	 * halfway between two of this format has at most (nbits + 1) log10(2)
+	 * + (1 - emin) log10(5) significant digits, so as many digits, with a
+	 * 1 after them when a later digit is not 0, round the same as all of
+	 * them.  The copy has no decimal point.  Without memory for it, all the
+	 * digits are used.
+	 */
+	ndmax = ((fpi->nbits + 1) * 302 + (1 - fpi->emin) * 699) / 1000 + 2;
+	if (nd > ndmax && (digits = _malloc_r (p, ndmax + 1)) != NULL) {
+		int sticky = 0;
+
+		for (j = ndmax; j < nd && !sticky; j++)
+			sticky = s0[j < nd0 ? j : j + dec_len] != '0';
+		for (j = 0; j < ndmax; j++)
+			digits[j] = s0[j < nd0 ? j : j + dec_len];
+		if (sticky)
+			digits[j++] = '1';
+		e += nd - j;
+		e1 = e;
+		s0 = digits;
+		nd = nd0 = j;
+		}
 	k = nd < DBL_DIG + 1 ? nd : DBL_DIG + 1;
 	dval(rv) = y;
 	if (k > 9)
@@ -1115,6 +1144,7 @@ _strtodg_l (struct _reent *p, const char *s00, char **se, FPI *fpi, Long *exp,
 #endif
 			}
 		}
+	_free_r (p, digits);
 	if (se)
 		*se = (char *)s;
 	if (sign)
