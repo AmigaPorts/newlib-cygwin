@@ -345,7 +345,12 @@ void __initlibraries(void) {
 	while (*l) {
 		long * base = l++;
 		char const * const name = *(char **) (l++);
-		long lib = (long)(is_resource(name) ? OpenResource(name) : OpenLibrary(name, __oslibversion));
+		long version = __oslibversion;
+		/* The command line parser calls V36 functions of dos.library before
+		   main(): on Kickstart 1.3, dos.library fails to open.  */
+		if (base == (long *)&DOSBase && version < 36)
+			version = 36;
+		long lib = (long)(is_resource(name) ? OpenResource(name) : OpenLibrary(name, version));
 		if (lib)
 			*base = lib;
 		else
