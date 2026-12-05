@@ -1633,9 +1633,12 @@ __SVFSCANF_R (struct _reent *rptr,
 		      flags |= HEXFLT;
                       flags &= ~NDIGITS;
 		      /* We skipped the first zero, so we have to add
-			 it now to the buffer. */
+			 it now to the buffer.  It was counted as read, and
+			 takes buffer space only when the width was cut to
+			 the buffer's size.  */
 		      *p++ = '0';
-		      width--;
+		      if (p + width > buf + sizeof (buf) - 1)
+			width--;
 		      zeroes = 0;
 		      hex_digits = p + 1;
 		      goto fok;
