@@ -284,7 +284,8 @@ rangematch(
 				c2 = tolower((unsigned char)c2);
 
 			if (__collate_load_error ?
-			    c <= test && test <= c2 :
+			    (unsigned char)c <= (unsigned char)test &&
+			    (unsigned char)test <= (unsigned char)c2 :
 			       __collate_range_cmp(c, test) <= 0
 			    && __collate_range_cmp(test, c2) <= 0
 			   )
