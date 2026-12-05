@@ -1550,6 +1550,7 @@ __SVFSCANF_R (struct _reent *rptr,
 	  long leading_zeroes = 0;
 	  long zeroes, exp_adjust;
 	  char *exp_start = NULL;
+	  char *hex_digits = NULL;
 	  unsigned width_left = 0;
 	  char nancount = 0;
 	  char infcount = 0;
@@ -1636,6 +1637,7 @@ __SVFSCANF_R (struct _reent *rptr,
 		      *p++ = '0';
 		      width--;
 		      zeroes = 0;
+		      hex_digits = p + 1;
 		      goto fok;
 		    }
 		  break;
@@ -1866,6 +1868,16 @@ __SVFSCANF_R (struct _reent *rptr,
 		    }
 		  goto match_failure;
 		}
+	    }
+	  /* [sign] "0x" with no hex digit before the 'p', such as "0x" or
+	     "0x.p1", is no number either, and stays read.  */
+	  if (hex_digits != NULL)
+	    {
+	      while (hex_digits < p && *hex_digits != 'p' && *hex_digits != 'P'
+		     && !isxdigit ((unsigned char) *hex_digits))
+		hex_digits++;
+	      if (hex_digits == p || !isxdigit ((unsigned char) *hex_digits))
+		goto match_failure;
 	    }
 	  /*
 	   * If no digits, might be missing exponent digits or might be
