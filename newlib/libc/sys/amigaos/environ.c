@@ -1,0 +1,62 @@
+/* environ for m68k-amigaos: it starts with the process's local variables,
+   as in libnix, those of the shell or the ones a parent passed to System(),
+   and setenv_r.c writes the changes back to them.  This object replaces
+   stdlib's environ.o, so any program that uses the environment gets it.
+
+   As in libnix, clearenv() and assigning to environ only change this
+   program's table, not what the commands it runs inherit.  A variable is
+   copied as it is, for its whole length: getenv() stops at a NUL, but not
+   at a newline as GetVar() would.  When memory runs out, environ holds the
+   variables copied so far.  */
+
+#include "../../stdlib/environ.c"
+
+#include <string.h>
+#include <exec/execbase.h>
+#include <dos/dosextens.h>
+#include <dos/var.h>
+#include <proto/exec.h>
+#include "stabs.h"
+
+/* <sys/unistd.h> declares environ as (*environ_ptr), as libnix's does.  */
+char ***environ_ptr = &environ;
+
+static struct LocalVar *next_var(struct LocalVar *v) {
+	for (v = (struct LocalVar *) v->lv_Node.ln_Succ; v->lv_Node.ln_Succ; v = (struct LocalVar *) v->lv_Node.ln_Succ)
+		if (v->lv_Node.ln_Type == LV_VAR)
+			return v;
+	return NULL;
+}
+
+void __initenviron(void) {
+	struct Process *proc = (struct Process *) FindTask(NULL);
+	/* The list head works as a node whose successor is the first variable.  */
+	struct LocalVar *head = (struct LocalVar *) &proc->pr_LocalVars;
+	size_t n = 0;
+
+	for (struct LocalVar *v = next_var(head); v; v = next_var(v))
+		n++;
+	if (n == 0)
+		return;
+
+	char **env = malloc((n + 1) * sizeof *env);
+	if (env == NULL)
+		return;
+
+	n = 0;
+	for (struct LocalVar *v = next_var(head); v; v = next_var(v)) {
+		size_t len = strlen(v->lv_Node.ln_Name);
+		char *entry = malloc(len + v->lv_Len + 2);
+		if (entry == NULL)
+			break;
+		memcpy(entry, v->lv_Node.ln_Name, len);
+		entry[len] = '=';
+		memcpy(entry + len + 1, v->lv_Value, v->lv_Len);
+		entry[len + 1 + v->lv_Len] = '\0';
+		env[n++] = entry;
+	}
+	env[n] = NULL;
+	environ = env;
+}
+
+ADD2INIT(__initenviron, -2);
