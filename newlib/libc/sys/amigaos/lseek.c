@@ -1,6 +1,6 @@
 /* lseek for m68k-amigaos.  The syscalls/ connectors of newlib are not
    built for this target, so both the _name and the public name are
-   defined here.  */
+   defined here, weakly: pipe.c overrides them, as in open.c.  */
 
 #include <errno.h>
 #include <stdio.h>
@@ -12,7 +12,9 @@
 
 extern BPTR __check_fno(unsigned file);
 
-_off_t _lseek(int file, _off_t ptr, int dir) {
+_off_t _lseek(int file, _off_t ptr, int dir) __attribute__((weak, alias("__dos_lseek")));
+off_t lseek(int file, off_t ptr, int dir) __attribute__((weak, alias("__dos_lseek")));
+_off_t __dos_lseek(int file, _off_t ptr, int dir) {
 	BPTR fh = __check_fno(file);
 
 	if (!fh) {
@@ -34,8 +36,4 @@ _off_t _lseek(int file, _off_t ptr, int dir) {
 	if (dir == SEEK_SET)
 		return ptr;
 	return Seek(fh, 0, OFFSET_CURRENT);
-}
-
-off_t lseek(int file, off_t ptr, int dir) {
-	return _lseek(file, ptr, dir);
 }

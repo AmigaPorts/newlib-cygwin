@@ -1,7 +1,8 @@
 /* fstat for m68k-amigaos.  The syscalls/ connectors of newlib are not
    built for this target, so both the _name and the public name are
-   defined here.  stdio sizes a stream's buffer from st_blksize and
-   decides on line buffering from S_ISCHR().
+   defined here, weakly: pipe.c overrides them, as in open.c.  stdio sizes
+   a stream's buffer from st_blksize and decides on line buffering from
+   S_ISCHR().
 
    ExamineFH() (V36) tells everything stat() would.  A console, a handle
    without a handler like NIL:, or one whose handler knows neither
@@ -19,7 +20,9 @@ extern BPTR __check_fno(unsigned file);
 extern void __fibstat(struct stat *st, const struct FileInfoBlock *fib);
 extern void __seterrno(void);
 
-int _fstat(int fd, struct stat *st) {
+int _fstat(int fd, struct stat *st) __attribute__((weak, alias("__dos_fstat")));
+int fstat(int fd, struct stat *st) __attribute__((weak, alias("__dos_fstat")));
+int __dos_fstat(int fd, struct stat *st) {
 	BPTR fh = __check_fno(fd);
 	struct FileInfoBlock *fib;
 	LONG pos, end;
@@ -70,8 +73,4 @@ int _fstat(int fd, struct stat *st) {
 	st->st_size = end;
 	st->st_blocks = (end + 511) / 512;
 	return 0;
-}
-
-int fstat(int fd, struct stat *st) {
-	return _fstat(fd, st);
 }

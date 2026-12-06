@@ -13,6 +13,10 @@ libc_a_SOURCES += \
 	%D%/gettimeofday.c %D%/sleep.c %D%/utime.c %D%/dirent.c %D%/kill.c %D%/sysconf.c %D%/link.c \
 	%D%/lock.c %D%/__gmtoffset.c %D%/clock_gettime.c %D%/fnmatch.c
 
+## pipe.c overrides functions of open.c, lseek.c and fstat.c.  It comes after
+## them in libc.a, so that the linker takes it only for pipe().
+libc_a_SOURCES += %D%/pipe.c
+
 ## lock.c replaces misc/lock.c's empty locks by name, as below.
 
 ## The amiga allocator replaces dlmalloc.  libc.a keeps only the last
