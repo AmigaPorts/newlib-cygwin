@@ -122,6 +122,8 @@ Supporting OS subroutines required:
 #define _newlib_flockfile_end(x) {}
 #define _ungetc_r _sungetc_r
 #define __srefill_r __ssrefill_r
+/* A string has no read errors.  */
+#define short_char match_failure
 #define _fread_r _sfread_r
 #endif
 
@@ -1009,7 +1011,7 @@ __SVFSCANF_R (struct _reent *rptr,
                       if (n != 0)
                         goto input_failure;
                       if (width != 0)
-                        goto match_failure;
+                        goto short_char;
                       break;
                     }
                 }
@@ -1032,7 +1034,7 @@ __SVFSCANF_R (struct _reent *rptr,
 		      width -= n;
 		      fp->_p += n;
 		      if (__srefill_r (rptr, fp))
-			goto match_failure;
+			goto short_char;
 		    }
 		  else
 		    {
@@ -1057,7 +1059,7 @@ __SVFSCANF_R (struct _reent *rptr,
 	      r = _fread_r (rptr, p, 1, width, fp);
 	      /* %c matches exactly width chars, and the first is there.  */
 	      if (r < width)
-		goto match_failure;
+		goto short_char;
 #ifdef _WANT_IO_POSIX_EXTENSIONS
 	      shrink_m_ptr (char, p_p, r, width);
 #endif
@@ -1967,6 +1969,13 @@ __SVFSCANF_R (struct _reent *rptr,
 #endif /* FLOATING_POINT */
 	}
     }
+#ifndef STRING_ONLY
+short_char:
+  /* A %c that ends short of its width is a matching failure, unless a read
+     error ended it.  */
+  if (!(fp->_flags & __SERR))
+    goto match_failure;
+#endif
 input_failure:
   /* On read failure, return EOF failure regardless of matches; errno
      should have been set prior to here.  On EOF failure (including
