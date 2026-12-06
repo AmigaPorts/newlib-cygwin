@@ -25,6 +25,10 @@ int main()
 
   CHECK (wcscmp(wcbuf, wcbuf2) == 0);
 #endif
+  wchar_t wc[2];
+
+  CHECK (swprintf(wc, 2, L"%s", "\xe9") == 1);
+  CHECK (wc[0] == btowc(0xe9));
 
   exit (0);
 }

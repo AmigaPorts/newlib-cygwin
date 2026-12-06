@@ -1258,7 +1258,7 @@ string:
 				} else
 					cp = buf;
 				for (size = 0; size < insize; ++size)
-					cp[size] = arg[size];
+					cp[size] = (unsigned char) arg[size];
 				cp[size] = L'\0';
 			}
 #endif /* _MB_CAPABLE */
