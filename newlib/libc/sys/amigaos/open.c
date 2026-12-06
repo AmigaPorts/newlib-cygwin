@@ -86,8 +86,13 @@ int _open(const char *name, int flags, ...) {
 	return fh;
 }
 
-asm("_close: .globl _close");
-int _close(int file) {
+/* Defines name as the function __dos_name here, but weakly: pipe.c has one that
+   knows pipes too, for a program that calls pipe().  */
+#define DOS_ALIAS(name) __attribute__((weak, alias("__dos_" #name)))
+
+int _close(int file) DOS_ALIAS(close);
+int close(int file) DOS_ALIAS(close);
+int __dos_close(int file) {
 	int r = -1;
 	/* 0-2 are the shell's Input() and Output(), or the Workbench window
 	   __exit_fh() closes: not ours to Close().  Keep them, too: clearing
@@ -106,7 +111,8 @@ static BPTR wbstdout;
 
 /* The DOS handle for descriptor file, or 0 for an invalid or closed one;
    opens the stdio handles on first use.  Shared with lseek.c.  */
-BPTR __check_fno(unsigned file) {
+BPTR __check_fno(unsigned file) DOS_ALIAS(check_fno);
+BPTR __dos_check_fno(unsigned file) {
 
 	if (file >= __maxfh)
 		return 0;
@@ -124,9 +130,10 @@ BPTR __check_fno(unsigned file) {
 	return __fh[file];
 }
 
-asm("_write: .globl _write");
-int _write(int file, char *ptr, int len) {
-	if (__check_fno(file)) {
+int _write(int file, char *ptr, int len) DOS_ALIAS(write);
+int write(int file, char *ptr, int len) DOS_ALIAS(write);
+int __dos_write(int file, char *ptr, int len) {
+	if (__dos_check_fno(file)) {
 		/* A stream cannot seek; it writes at its end anyway.  */
 		if (__fhappend[file])
 			Seek(__fh[file], 0, OFFSET_END);
@@ -135,9 +142,10 @@ int _write(int file, char *ptr, int len) {
 	return -1;
 }
 
-asm("_read: .globl _read");
-int _read(int file, char *ptr, int len) {
-	if (__check_fno(file))
+int _read(int file, char *ptr, int len) DOS_ALIAS(read);
+int read(int file, char *ptr, int len) DOS_ALIAS(read);
+int __dos_read(int file, char *ptr, int len) {
+	if (__dos_check_fno(file))
 		return Read(__fh[file], ptr, len);
 	return -1;
 }
@@ -157,8 +165,10 @@ void __exit_fh() {
 		Close(wbstdout);
 }
 
-int _isatty(int file) {
-	BPTR handle = __check_fno(file);
+int _isatty(int file) DOS_ALIAS(isatty);
+int isatty(int file) DOS_ALIAS(isatty);
+int __dos_isatty(int file) {
+	BPTR handle = __dos_check_fno(file);
 
 	if (!handle) {
 		errno = EBADF;
@@ -169,10 +179,6 @@ int _isatty(int file) {
 	/* A valid descriptor can name a file or a redirected stream.  */
 	errno = ENOTTY;
 	return 0;
-}
-
-int isatty(int file) {
-	return _isatty(file);
 }
 
 ADD2INIT(__init_fh, -50);
