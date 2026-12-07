@@ -335,7 +335,7 @@ if( x <= -LDBL_MAX )
 	}
 
 
-nflg = 0;	/* flag = 1 if x<0 raised to integer power */
+nflg = 0;	/* flag = 1 if x<0 raised to odd integer power */
 if( x <= 0.0L )
 	{
 	if( x == 0.0L )
@@ -361,7 +361,8 @@ if( x <= 0.0L )
 		{
 		if( iyflg == 0 )
 			return (x - x) / (x - x); /* (x<0)**(non-int) is NaN */
-		nflg = 1;
+		nflg = yoddint;
+		x = -x;
 		}
 	}
 
@@ -374,13 +375,10 @@ if( iyflg )
 	if( (w == x) && (fabsl(y) < 32768.0) )
 		{
 		w = powil( x, (int) y );
-		return( w );
+		return( nflg ? -w : w );
 		}
 	}
 
-
-if( nflg )
-	x = fabsl(x);
 
 /* separate significand from exponent */
 x = frexpl( x, &i );
@@ -460,10 +458,10 @@ w = ldexpl( Ga+Ha, LNXT );
 
 /* Test the power of 2 for overflow */
 if( w > MEXP )
-	return (huge * huge);		/* overflow */
+	return ((nflg ? -huge : huge) * huge);		/* overflow */
 
 if( w < MNEXP )
-	return (twom10000 * twom10000);	/* underflow */
+	return ((nflg ? -twom10000 : twom10000) * twom10000);	/* underflow */
 
 e = w;
 Hb = H - Ha;
@@ -495,20 +493,7 @@ z = w * z;      /*    2**-e * ( 1 + (2**Hb-1) )    */
 z = z + w;
 z = ldexpl( z, i );  /* multiply by integer power of 2 */
 
-if( nflg )
-	{
-/* For negative x,
- * find out if the integer exponent
- * is odd or even.
- */
-	w = ldexpl( y, -1 );
-	w = floorl(w);
-	w = ldexpl( w, 1 );
-	if( w != y )
-		z = -z; /* odd exponent */
-	}
-
-return( z );
+return( nflg ? -z : z );
 }
 
 
@@ -541,7 +526,7 @@ return(t);
  *
  * DESCRIPTION:
  *
- * Returns argument x raised to the nth power.
+ * Returns argument x >= 0 raised to the nth power.
  * The routine efficiently decomposes n as a sum of powers of
  * two. The desired power is a product of two-to-the-kth
  * powers of x.  Thus to compute the 32767 power of x requires
@@ -567,7 +552,7 @@ powil(long double x, int nn)
 {
 long double ww, y;
 long double s;
-int n, e, sign, asign, lx;
+int n, e, sign, lx;
 
 if( x == 0.0L )
 	{
@@ -581,15 +566,6 @@ if( x == 0.0L )
 
 if( nn == 0 )
 	return( 1.0L );
-
-
-if( x < 0.0L )
-	{
-	asign = -1;
-	x = -x;
-	}
-else
-	asign = 0;
 
 
 if( nn < 0 )
@@ -639,10 +615,7 @@ if( n & 1 )
 	y = x;
 
 else
-	{
 	y = 1.0L;
-	asign = 0;
-	}
 
 ww = x;
 n >>= 1;
@@ -654,8 +627,6 @@ while( n )
 	n >>= 1;
 	}
 
-if( asign )
-	y = -y; /* odd power of negative number */
 if( sign < 0 )
 	y = 1.0L/y;
 return(y);
