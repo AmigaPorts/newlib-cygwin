@@ -863,7 +863,7 @@ check_PROGRAMS =
 @HAVE_LIBC_MACHINE_M32C_TRUE@am__append_96 = libc/machine/m32c/setjmp.S
 @HAVE_LIBC_MACHINE_M32R_TRUE@am__append_97 = libc/machine/m32r/setjmp.S
 @HAVE_LIBC_MACHINE_M68HC11_TRUE@am__append_98 = libc/machine/m68hc11/setjmp.S
-@HAVE_LIBC_MACHINE_M68K_TRUE@am__append_99 = libc/machine/m68k/setjmp.S libc/machine/m68k/strcpy.c libc/machine/m68k/strlen.c libc/machine/m68k/memcpy.S libc/machine/m68k/memset.S
+@HAVE_LIBC_MACHINE_M68K_TRUE@am__append_99 = libc/machine/m68k/setjmp.S libc/machine/m68k/strcpy.c libc/machine/m68k/strlen.c libc/machine/m68k/memcpy.S libc/machine/m68k/memmove.c libc/machine/m68k/memset.S
 @HAVE_LIBC_MACHINE_M88K_TRUE@am__append_100 = libc/machine/m88k/setjmp.S
 @HAVE_LIBC_MACHINE_MEP_TRUE@am__append_101 = libc/machine/mep/setjmp.S
 @HAVE_LIBC_MACHINE_MICROBLAZE_TRUE@am__append_102 = libc/machine/microblaze/strlen.c libc/machine/microblaze/strcmp.c libc/machine/microblaze/strcpy.c libc/machine/microblaze/setjmp.S libc/machine/microblaze/longjmp.S
@@ -2260,6 +2260,7 @@ am__objects_51 = libc/ssp/libc_a-chk_fail.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_M68HC11_TRUE@am__objects_104 = libc/machine/m68hc11/libc_a-setjmp.$(OBJEXT)
 @HAVE_LIBC_MACHINE_M68K_TRUE@am__objects_105 = libc/machine/m68k/libc_a-setjmp.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_M68K_TRUE@	libc/machine/m68k/libc_a-strcpy.$(OBJEXT) \
+@HAVE_LIBC_MACHINE_M68K_TRUE@	libc/machine/m68k/libc_a-memmove.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_M68K_TRUE@	libc/machine/m68k/libc_a-strlen.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_M68K_TRUE@	libc/machine/m68k/libc_a-memcpy.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_M68K_TRUE@	libc/machine/m68k/libc_a-memset.$(OBJEXT)
@@ -9349,6 +9350,9 @@ libc/machine/m68k/libc_a-setjmp.$(OBJEXT):  \
 libc/machine/m68k/libc_a-strcpy.$(OBJEXT):  \
 	libc/machine/m68k/$(am__dirstamp) \
 	libc/machine/m68k/$(DEPDIR)/$(am__dirstamp)
+libc/machine/m68k/libc_a-memmove.$(OBJEXT):  \
+	libc/machine/m68k/$(am__dirstamp) \
+	libc/machine/m68k/$(DEPDIR)/$(am__dirstamp)
 libc/machine/m68k/libc_a-strlen.$(OBJEXT):  \
 	libc/machine/m68k/$(am__dirstamp) \
 	libc/machine/m68k/$(DEPDIR)/$(am__dirstamp)
@@ -13637,6 +13641,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/m68k/$(DEPDIR)/libc_a-memset.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/m68k/$(DEPDIR)/libc_a-setjmp.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/m68k/$(DEPDIR)/libc_a-strcpy.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/machine/m68k/$(DEPDIR)/libc_a-memmove.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/m68k/$(DEPDIR)/libc_a-strlen.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/m88k/$(DEPDIR)/libc_a-setjmp.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/mep/$(DEPDIR)/libc_a-setjmp.Po@am__quote@
@@ -35892,12 +35897,26 @@ libc/machine/m68k/libc_a-strcpy.o: libc/machine/m68k/strcpy.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/m68k/libc_a-strcpy.o `test -f 'libc/machine/m68k/strcpy.c' || echo '$(srcdir)/'`libc/machine/m68k/strcpy.c
 
+libc/machine/m68k/libc_a-memmove.o: libc/machine/m68k/memmove.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/m68k/libc_a-memmove.o -MD -MP -MF libc/machine/m68k/$(DEPDIR)/libc_a-memmove.Tpo -c -o libc/machine/m68k/libc_a-memmove.o `test -f 'libc/machine/m68k/memmove.c' || echo '$(srcdir)/'`libc/machine/m68k/memmove.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/machine/m68k/$(DEPDIR)/libc_a-memmove.Tpo libc/machine/m68k/$(DEPDIR)/libc_a-memmove.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/machine/m68k/memmove.c' object='libc/machine/m68k/libc_a-memmove.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/m68k/libc_a-memmove.o `test -f 'libc/machine/m68k/memmove.c' || echo '$(srcdir)/'`libc/machine/m68k/memmove.c
+
 libc/machine/m68k/libc_a-strcpy.obj: libc/machine/m68k/strcpy.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/m68k/libc_a-strcpy.obj -MD -MP -MF libc/machine/m68k/$(DEPDIR)/libc_a-strcpy.Tpo -c -o libc/machine/m68k/libc_a-strcpy.obj `if test -f 'libc/machine/m68k/strcpy.c'; then $(CYGPATH_W) 'libc/machine/m68k/strcpy.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/m68k/strcpy.c'; fi`
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/machine/m68k/$(DEPDIR)/libc_a-strcpy.Tpo libc/machine/m68k/$(DEPDIR)/libc_a-strcpy.Po
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/machine/m68k/strcpy.c' object='libc/machine/m68k/libc_a-strcpy.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/m68k/libc_a-strcpy.obj `if test -f 'libc/machine/m68k/strcpy.c'; then $(CYGPATH_W) 'libc/machine/m68k/strcpy.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/m68k/strcpy.c'; fi`
+
+libc/machine/m68k/libc_a-memmove.obj: libc/machine/m68k/memmove.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/m68k/libc_a-memmove.obj -MD -MP -MF libc/machine/m68k/$(DEPDIR)/libc_a-memmove.Tpo -c -o libc/machine/m68k/libc_a-memmove.obj `if test -f 'libc/machine/m68k/memmove.c'; then $(CYGPATH_W) 'libc/machine/m68k/memmove.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/m68k/memmove.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/machine/m68k/$(DEPDIR)/libc_a-memmove.Tpo libc/machine/m68k/$(DEPDIR)/libc_a-memmove.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/machine/m68k/memmove.c' object='libc/machine/m68k/libc_a-memmove.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/m68k/libc_a-memmove.obj `if test -f 'libc/machine/m68k/memmove.c'; then $(CYGPATH_W) 'libc/machine/m68k/memmove.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/m68k/memmove.c'; fi`
 
 libc/machine/m68k/libc_a-strlen.o: libc/machine/m68k/strlen.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/m68k/libc_a-strlen.o -MD -MP -MF libc/machine/m68k/$(DEPDIR)/libc_a-strlen.Tpo -c -o libc/machine/m68k/libc_a-strlen.o `test -f 'libc/machine/m68k/strlen.c' || echo '$(srcdir)/'`libc/machine/m68k/strlen.c
