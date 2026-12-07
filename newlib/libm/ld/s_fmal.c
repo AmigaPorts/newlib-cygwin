@@ -114,11 +114,11 @@ add_and_denormalize(long double a, long double b, int scale)
 	 */
 	if (sum.lo != 0) {
 		u.e = sum.hi;
-		bits_lost = -u.bits.exp - scale + 1;
+		bits_lost = LDBL_MIN_EXP + LDBL_MAX_EXP - 2 - u.bits.exp - scale;
 		if ((bits_lost != 1) ^ (int)(u.bits.manl & 1))
 			sum.hi = nextafterl(sum.hi, INFINITY * sum.lo);
 	}
-	return (ldexp(sum.hi, scale));
+	return (ldexpl(sum.hi, scale));
 }
 
 /*
@@ -198,7 +198,7 @@ fmal(long double x, long double y, long double z)
 	 * will overflow, so we handle these cases specially.  Rounding
 	 * modes other than FE_TONEAREST are painful.
 	 */
-	if (spread < -LDBL_MANT_DIG) {
+	if (spread < -LDBL_MANT_DIG - 1) {
 #ifdef FE_INEXACT
 		feraiseexcept(FE_INEXACT);
 #endif
@@ -277,7 +277,7 @@ fmal(long double x, long double y, long double z)
 	}
 
 	adj = add_adjusted(r.lo, xy.lo);
-	if (spread + ilogbl(r.hi) > -16383)
+	if (spread + ilogbl(r.hi) >= LDBL_MIN_EXP - 1)
 		return (ldexpl(r.hi + adj, spread));
 	else
 		return (add_and_denormalize(r.hi, adj, spread));
