@@ -2,6 +2,7 @@
    the aliases, and setenv(), putenv() and unsetenv() leave the variables
    themselves alone.  The checks are in a command that this program runs with
    System(), itself with an argument, which inherits a variable.  */
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -62,6 +63,9 @@ static void child(void)
 	&& env_is("ENVTEST_LOCAL", "a longer value")
 	&& local_is("ENVTEST_LOCAL", "one"),
 	"setenv() of a name that differs in case");
+
+  check(setenv("", "x", 1) == -1 && errno == EINVAL,
+	"setenv() of an empty name");
 
   check(putenv("ENVTEST_PUT=four") == 0 && env_is("ENVTEST_PUT", "four"),
 	"putenv()");
