@@ -31,6 +31,10 @@ libc_a_SOURCES += \
 ## object of the same name, as above.
 libc_a_SOURCES += %D%/environ.c
 
+## The string and memory functions are always optimized for speed.
+libc_a_CFLAGS_libc_string = -O2
+libc_a_CFLAGS_libc_machine_m68k = -O2
+
 ## The startup file is installed as newlib-crt0.o, not crt0.o: on this
 ## target crt0.o, bcrt0.o and friends are ixemul's, and a crt0.o in the
 ## multilib directories shadowed ixemul's flat ixemul/lib/crt0.o in gcc's

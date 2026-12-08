@@ -774,6 +774,14 @@ newlib_cflags="${newlib_cflags} -DCLOCK_PROVIDED -DMALLOC_PROVIDED -DEXIT_PROVID
 	newlib_cflags="${newlib_cflags} -DNO_EXEC -DABORT_PROVIDED -DSMALL_MEMORY -DMISSING_SYSCALL_NAMES"
 	;;
   m68k-*-amiga*)
+	# As libnix, optimize for size, or for speed in the multilibs with an
+	# FPU.  CFLAGS overrides newlib_cflags, so remove the usual -O2.
+	case " ${CC} " in
+	  *" -m68881 "*) newlib_cflags="${newlib_cflags} -O2" ;;
+	  *) newlib_cflags="${newlib_cflags} -Os" ;;
+	esac
+	CFLAGS=`echo " ${CFLAGS} " | sed 's/ -O2 / /'`
+	CXXFLAGS=`echo " ${CXXFLAGS} " | sed 's/ -O2 / /'`
 	# --enable-newlib-retargetable-locking gives real locks,
 	# libc/sys/amigaos/lock.c on gcc's <benaphore.h>, which gcc has
 	# since 16.2; without it they cost nothing.  The misc/lock.c
