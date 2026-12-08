@@ -4,7 +4,10 @@
 #include <fcntl.h>
 #include <clib/dos_protos.h>
 #include <dos/dos.h>
+#include <dos/dosextens.h>
+#include <exec/execbase.h>
 #include <proto/dos.h>
+#include <proto/exec.h>
 #include <inline/dos.h>
 #include <stabs.h>
 
@@ -14,7 +17,7 @@ BPTR * __fh;
 int __maxfh;
 /* Per descriptor, whether it was opened with O_APPEND: AmigaDOS has no
    such mode, so _write() seeks to the end first.  */
-static unsigned char *__fhappend;
+unsigned char *__fhappend;
 
 extern void __seterrno(void);
 
@@ -72,12 +75,13 @@ int _open(const char *name, int flags, ...) {
 	if (fh == __maxfh) {
 		int n = __maxfh + __maxfh + 8;
 		__fh = (BPTR*)realloc(__fh, n * sizeof(BPTR));
-		__fhappend = (unsigned char *)realloc(__fhappend, n);
-		if (!__fh || !__fhappend) {
+		unsigned char *append = (unsigned char *)realloc(__fhappend, n);
+		__fhappend = append;
+		if (!__fh || !append) {
 			exit(ENOMEM);
 		}
 		while (__maxfh < n) {
-			__fhappend[__maxfh] = 0;
+			append[__maxfh] = 0;
 			__fh[__maxfh++] = 0;
 		}
 	}
@@ -90,6 +94,12 @@ int _open(const char *name, int flags, ...) {
    knows pipes too, for a program that calls pipe().  */
 #define DOS_ALIAS(name) __attribute__((weak, alias("__dos_" #name)))
 
+/* Closes a file handle.  posix_spawn.c replaces it, to leave a handle that a
+   child still uses to the child.  */
+__attribute__((weak)) LONG __closefh(BPTR fh asm("d1")) {
+	return Close(fh);
+}
+
 int _close(int file) DOS_ALIAS(close);
 int close(int file) DOS_ALIAS(close);
 int __dos_close(int file) {
@@ -100,7 +110,7 @@ int __dos_close(int file) {
 	if (file < 3)
 		return 0;
 	if (file < __maxfh) {
-		r = Close(__fh[file]) == 0;
+		r = __closefh(__fh[file]) == 0;
 		__fh[file] = 0;
 		__fhappend[file] = 0;
 	}
@@ -123,7 +133,11 @@ BPTR __dos_check_fno(unsigned file) {
 		if (__fh[0] == 0) {
 			__fh[0] = __fh[1] = __fh[2] = wbstdout = Open("*", MODE_OLDFILE);
 		} else {
-			__fh[1] = __fh[2] = Output();
+			/* set if stderr is redirected, as by posix_spawn() */
+			BPTR err = ((struct Process *)SysBase->ThisTask)->pr_CES;
+
+			__fh[1] = Output();
+			__fh[2] = err ? err : __fh[1];
 		}
 	}
 
