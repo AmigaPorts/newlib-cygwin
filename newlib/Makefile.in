@@ -619,6 +619,9 @@ check_PROGRAMS =
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/clock_gettime.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/fnmatch.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/getrlimit.c \
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/popen.c \
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/posix_spawn.c \
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/posix_spawnattr.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/pipe.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/mallocr.cpp \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/callocr.c \
@@ -632,7 +635,8 @@ check_PROGRAMS =
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/msizer.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/pvallocr.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/vallocr.c \
-@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/environ.c
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/environ.c \
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/system.c
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@am__append_45 = newlib-crt0.o newlib-rcrt0.o newlib-threads.o
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@am__append_46 = newlib-crt0.o newlib-rcrt0.o newlib-threads.o
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@@HAVE_MULTISUBDIR_TRUE@am__append_47 = $(BUILD_MULTISUBDIR)/newlib-crt0.o \
@@ -1835,6 +1839,9 @@ am__objects_51 = libc/ssp/libc_a-chk_fail.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-clock_gettime.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-fnmatch.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-getrlimit.$(OBJEXT) \
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-popen.$(OBJEXT) \
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-posix_spawn.$(OBJEXT) \
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-posix_spawnattr.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-pipe.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-mallocr.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-callocr.$(OBJEXT) \
@@ -1848,7 +1855,8 @@ am__objects_51 = libc/ssp/libc_a-chk_fail.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-msizer.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-pvallocr.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-vallocr.$(OBJEXT) \
-@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-environ.$(OBJEXT)
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-environ.$(OBJEXT) \
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-system.$(OBJEXT)
 @HAVE_LIBC_SYS_ARM_DIR_TRUE@am__objects_56 = libc/sys/arm/libc_a-access.$(OBJEXT) \
 @HAVE_LIBC_SYS_ARM_DIR_TRUE@	libc/sys/arm/libc_a-aeabi_atexit.$(OBJEXT) \
 @HAVE_LIBC_SYS_ARM_DIR_TRUE@	libc/sys/arm/libc_a-sysconf.$(OBJEXT)
@@ -7838,6 +7846,15 @@ libc/sys/amigaos/libc_a-fnmatch.$(OBJEXT):  \
 libc/sys/amigaos/libc_a-getrlimit.$(OBJEXT):  \
 	libc/sys/amigaos/$(am__dirstamp) \
 	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
+libc/sys/amigaos/libc_a-popen.$(OBJEXT):  \
+	libc/sys/amigaos/$(am__dirstamp) \
+	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
+libc/sys/amigaos/libc_a-posix_spawn.$(OBJEXT):  \
+	libc/sys/amigaos/$(am__dirstamp) \
+	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
+libc/sys/amigaos/libc_a-posix_spawnattr.$(OBJEXT):  \
+	libc/sys/amigaos/$(am__dirstamp) \
+	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
 libc/sys/amigaos/libc_a-pipe.$(OBJEXT):  \
 	libc/sys/amigaos/$(am__dirstamp) \
 	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
@@ -7878,6 +7895,9 @@ libc/sys/amigaos/libc_a-vallocr.$(OBJEXT):  \
 	libc/sys/amigaos/$(am__dirstamp) \
 	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
 libc/sys/amigaos/libc_a-environ.$(OBJEXT):  \
+	libc/sys/amigaos/$(am__dirstamp) \
+	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
+libc/sys/amigaos/libc_a-system.$(OBJEXT):  \
 	libc/sys/amigaos/$(am__dirstamp) \
 	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
 libc/sys/arm/$(am__dirstamp):
@@ -14629,12 +14649,16 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-msizer.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-open.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-pipe.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-popen.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawn.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawnattr.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-pvallocr.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-reallocr.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-sleep.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-stat.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-statvfs.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-sysconf.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-system.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-uname.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-unlink.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-utime.Po@am__quote@
@@ -32912,6 +32936,48 @@ libc/sys/amigaos/libc_a-getrlimit.obj: libc/sys/amigaos/getrlimit.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-getrlimit.obj `if test -f 'libc/sys/amigaos/getrlimit.c'; then $(CYGPATH_W) 'libc/sys/amigaos/getrlimit.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/getrlimit.c'; fi`
 
+libc/sys/amigaos/libc_a-popen.o: libc/sys/amigaos/popen.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-popen.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-popen.Tpo -c -o libc/sys/amigaos/libc_a-popen.o `test -f 'libc/sys/amigaos/popen.c' || echo '$(srcdir)/'`libc/sys/amigaos/popen.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-popen.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-popen.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/popen.c' object='libc/sys/amigaos/libc_a-popen.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-popen.o `test -f 'libc/sys/amigaos/popen.c' || echo '$(srcdir)/'`libc/sys/amigaos/popen.c
+
+libc/sys/amigaos/libc_a-popen.obj: libc/sys/amigaos/popen.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-popen.obj -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-popen.Tpo -c -o libc/sys/amigaos/libc_a-popen.obj `if test -f 'libc/sys/amigaos/popen.c'; then $(CYGPATH_W) 'libc/sys/amigaos/popen.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/popen.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-popen.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-popen.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/popen.c' object='libc/sys/amigaos/libc_a-popen.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-popen.obj `if test -f 'libc/sys/amigaos/popen.c'; then $(CYGPATH_W) 'libc/sys/amigaos/popen.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/popen.c'; fi`
+
+libc/sys/amigaos/libc_a-posix_spawn.o: libc/sys/amigaos/posix_spawn.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-posix_spawn.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawn.Tpo -c -o libc/sys/amigaos/libc_a-posix_spawn.o `test -f 'libc/sys/amigaos/posix_spawn.c' || echo '$(srcdir)/'`libc/sys/amigaos/posix_spawn.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawn.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawn.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/posix_spawn.c' object='libc/sys/amigaos/libc_a-posix_spawn.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-posix_spawn.o `test -f 'libc/sys/amigaos/posix_spawn.c' || echo '$(srcdir)/'`libc/sys/amigaos/posix_spawn.c
+
+libc/sys/amigaos/libc_a-posix_spawn.obj: libc/sys/amigaos/posix_spawn.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-posix_spawn.obj -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawn.Tpo -c -o libc/sys/amigaos/libc_a-posix_spawn.obj `if test -f 'libc/sys/amigaos/posix_spawn.c'; then $(CYGPATH_W) 'libc/sys/amigaos/posix_spawn.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/posix_spawn.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawn.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawn.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/posix_spawn.c' object='libc/sys/amigaos/libc_a-posix_spawn.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-posix_spawn.obj `if test -f 'libc/sys/amigaos/posix_spawn.c'; then $(CYGPATH_W) 'libc/sys/amigaos/posix_spawn.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/posix_spawn.c'; fi`
+
+libc/sys/amigaos/libc_a-posix_spawnattr.o: libc/sys/amigaos/posix_spawnattr.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-posix_spawnattr.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawnattr.Tpo -c -o libc/sys/amigaos/libc_a-posix_spawnattr.o `test -f 'libc/sys/amigaos/posix_spawnattr.c' || echo '$(srcdir)/'`libc/sys/amigaos/posix_spawnattr.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawnattr.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawnattr.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/posix_spawnattr.c' object='libc/sys/amigaos/libc_a-posix_spawnattr.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-posix_spawnattr.o `test -f 'libc/sys/amigaos/posix_spawnattr.c' || echo '$(srcdir)/'`libc/sys/amigaos/posix_spawnattr.c
+
+libc/sys/amigaos/libc_a-posix_spawnattr.obj: libc/sys/amigaos/posix_spawnattr.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-posix_spawnattr.obj -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawnattr.Tpo -c -o libc/sys/amigaos/libc_a-posix_spawnattr.obj `if test -f 'libc/sys/amigaos/posix_spawnattr.c'; then $(CYGPATH_W) 'libc/sys/amigaos/posix_spawnattr.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/posix_spawnattr.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawnattr.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-posix_spawnattr.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/posix_spawnattr.c' object='libc/sys/amigaos/libc_a-posix_spawnattr.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-posix_spawnattr.obj `if test -f 'libc/sys/amigaos/posix_spawnattr.c'; then $(CYGPATH_W) 'libc/sys/amigaos/posix_spawnattr.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/posix_spawnattr.c'; fi`
+
 libc/sys/amigaos/libc_a-pipe.o: libc/sys/amigaos/pipe.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-pipe.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-pipe.Tpo -c -o libc/sys/amigaos/libc_a-pipe.o `test -f 'libc/sys/amigaos/pipe.c' || echo '$(srcdir)/'`libc/sys/amigaos/pipe.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-pipe.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-pipe.Po
@@ -33093,6 +33159,20 @@ libc/sys/amigaos/libc_a-environ.obj: libc/sys/amigaos/environ.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/environ.c' object='libc/sys/amigaos/libc_a-environ.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-environ.obj `if test -f 'libc/sys/amigaos/environ.c'; then $(CYGPATH_W) 'libc/sys/amigaos/environ.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/environ.c'; fi`
+
+libc/sys/amigaos/libc_a-system.o: libc/sys/amigaos/system.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-system.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-system.Tpo -c -o libc/sys/amigaos/libc_a-system.o `test -f 'libc/sys/amigaos/system.c' || echo '$(srcdir)/'`libc/sys/amigaos/system.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-system.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-system.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/system.c' object='libc/sys/amigaos/libc_a-system.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-system.o `test -f 'libc/sys/amigaos/system.c' || echo '$(srcdir)/'`libc/sys/amigaos/system.c
+
+libc/sys/amigaos/libc_a-system.obj: libc/sys/amigaos/system.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-system.obj -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-system.Tpo -c -o libc/sys/amigaos/libc_a-system.obj `if test -f 'libc/sys/amigaos/system.c'; then $(CYGPATH_W) 'libc/sys/amigaos/system.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/system.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-system.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-system.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/system.c' object='libc/sys/amigaos/libc_a-system.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-system.obj `if test -f 'libc/sys/amigaos/system.c'; then $(CYGPATH_W) 'libc/sys/amigaos/system.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/system.c'; fi`
 
 libc/sys/arm/libc_a-access.o: libc/sys/arm/access.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/arm/libc_a-access.o -MD -MP -MF libc/sys/arm/$(DEPDIR)/libc_a-access.Tpo -c -o libc/sys/arm/libc_a-access.o `test -f 'libc/sys/arm/access.c' || echo '$(srcdir)/'`libc/sys/arm/access.c

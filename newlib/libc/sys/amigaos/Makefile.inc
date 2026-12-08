@@ -12,7 +12,7 @@ libc_a_SOURCES += \
 	%D%/__seterrno.c %D%/stat.c %D%/fstat.c %D%/mkdir.c %D%/chmod.c %D%/chdir.c \
 	%D%/gettimeofday.c %D%/sleep.c %D%/utime.c %D%/dirent.c %D%/kill.c %D%/sysconf.c %D%/link.c \
 	%D%/lock.c %D%/__gmtoffset.c %D%/clock_gettime.c %D%/fnmatch.c \
-	%D%/getrlimit.c
+	%D%/getrlimit.c %D%/popen.c %D%/posix_spawn.c %D%/posix_spawnattr.c
 
 ## pipe.c overrides functions of open.c, lseek.c and fstat.c.  It comes after
 ## them in libc.a, so that the linker takes it only for pipe().
@@ -28,9 +28,9 @@ libc_a_SOURCES += \
 	%D%/cfreer.c %D%/freer.c %D%/malignr.c %D%/mallinfor.c %D%/malloptr.c \
 	%D%/mallstatsr.c %D%/msizer.c %D%/pvallocr.c %D%/vallocr.c
 
-## environ starts with the process's local variables: this replaces stdlib's
-## object of the same name, as above.
-libc_a_SOURCES += %D%/environ.c
+## environ starts with the process's local variables, and system() works: these
+## replace stdlib's objects of the same names, as above.
+libc_a_SOURCES += %D%/environ.c %D%/system.c
 
 ## The string and memory functions are always optimized for speed.
 libc_a_CFLAGS_libc_string = -O2
