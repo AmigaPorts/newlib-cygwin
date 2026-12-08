@@ -4960,6 +4960,8 @@ libc_ssp_ELIX_SOURCES = libc/ssp/chk_fail.c libc/ssp/stack_protector.c \
 	libc/ssp/stpcpy_chk.c libc/ssp/stpncpy_chk.c \
 	libc/ssp/strcat_chk.c libc/ssp/strcpy_chk.c \
 	libc/ssp/strncat_chk.c libc/ssp/strncpy_chk.c $(am__append_40)
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@libc_a_CFLAGS_libc_string = -O2
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@libc_a_CFLAGS_libc_machine_m68k = -O2
 @HAVE_LIBC_SYS_ARM_DIR_TRUE@AM_CPPFLAGS_libc_sys_arm = -I$(srcdir)/libc/machine/arm
 @HAVE_LIBC_MACHINE_CRIS_TRUE@libc_machine_cris_libic_a_SOURCES = 
 @HAVE_LIBC_MACHINE_CRIS_TRUE@libc_machine_cris_libic_a_LIBADD = \
