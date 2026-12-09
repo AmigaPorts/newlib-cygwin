@@ -69,10 +69,26 @@ int main(void)
 	errno = 0;
 	CHECK(sysconf(-12345) == -1 && errno == EINVAL);
 
+	/* no limit but the stack, and setrlimit() values come back */
 	struct rlimit limit = { 0 };
 	CHECK(getrlimit(RLIMIT_DATA, &limit) == 0);
 	CHECK(limit.rlim_cur == RLIM_INFINITY && limit.rlim_max == RLIM_INFINITY);
-	CHECK(setrlimit(RLIMIT_DATA, &limit) == 0);
+	const struct rlimit data = { 4096, 8192 };
+	CHECK(setrlimit(RLIMIT_DATA, &data) == 0);
+	CHECK(getrlimit(RLIMIT_DATA, &limit) == 0);
+	CHECK(limit.rlim_cur == 4096 && limit.rlim_max == 8192);
+	struct Task *task = FindTask(NULL);
+	rlim_t stack = (char *)task->tc_SPUpper - (char *)task->tc_SPLower;
+	CHECK(getrlimit(RLIMIT_STACK, &limit) == 0);
+	printf("getrlimit: stack=%lu\n", (unsigned long)limit.rlim_cur);
+	CHECK(limit.rlim_cur == stack && limit.rlim_max == stack);
+	errno = 0;
+	CHECK(getrlimit(RLIM_NLIMITS, &limit) == -1 && errno == EINVAL);
+	errno = 0;
+	CHECK(setrlimit(-1, &data) == -1 && errno == EINVAL);
+	const struct rlimit inverted = { 8192, 4096 };
+	errno = 0;
+	CHECK(setrlimit(RLIMIT_DATA, &inverted) == -1 && errno == EINVAL);
 
 	printf("%d checks failed\n", failed);
 	return failed != 0;
