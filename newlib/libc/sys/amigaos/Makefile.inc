@@ -35,6 +35,21 @@ libc_a_SOURCES += %D%/environ.c
 libc_a_CFLAGS_libc_string = -O2
 libc_a_CFLAGS_libc_machine_m68k = -O2
 
+## So are these, which programs often call in loops.  In the multilibs that are
+## optimized for size, -fno-inline-small-functions keeps them smaller.
+amigaos_hot_cflags = $(if $(filter -Os,$(NEWLIB_CFLAGS)),-O2 -fno-inline-small-functions)
+libc_a_CFLAGS_libc_search = $(amigaos_hot_cflags)
+libc_a_CFLAGS_libc_stdio_fputc.c = $(amigaos_hot_cflags)
+libc_a_CFLAGS_libc_stdio_putc.c = $(amigaos_hot_cflags)
+libc_a_CFLAGS_libc_stdlib_mprec.c = $(amigaos_hot_cflags)
+libc_a_CFLAGS_libc_stdlib_rand.c = $(amigaos_hot_cflags)
+libc_a_CFLAGS_libc_stdlib_strtod.c = $(amigaos_hot_cflags)
+libc_a_CFLAGS_libc_stdlib_strtol.c = $(amigaos_hot_cflags)
+libc_a_CFLAGS_libc_stdlib_strtoll.c = $(amigaos_hot_cflags)
+libc_a_CFLAGS_libc_stdlib_strtoul.c = $(amigaos_hot_cflags)
+libc_a_CFLAGS_libc_stdlib_strtoull.c = $(amigaos_hot_cflags)
+libc_a_CPPFLAGS_libc_sys_amigaos_mallocr.cpp = $(amigaos_hot_cflags)
+
 ## The startup file is installed as newlib-crt0.o, not crt0.o: on this
 ## target crt0.o, bcrt0.o and friends are ixemul's, and a crt0.o in the
 ## multilib directories shadowed ixemul's flat ixemul/lib/crt0.o in gcc's
