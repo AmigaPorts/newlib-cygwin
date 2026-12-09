@@ -1,4 +1,4 @@
-/* What uname(), getpid(), kill() and sysconf() report, checked against exec.
+/* What uname(), getpid(), kill(), sysconf() and getrlimit() report, checked against exec.
  * libnix's test/ has the same test: both runtimes must answer alike. */
 #include <errno.h>
 #include <signal.h>
@@ -6,6 +6,7 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
+#include <sys/resource.h>
 #include <sys/utsname.h>
 #include <exec/execbase.h>
 #include <proto/exec.h>
@@ -67,6 +68,11 @@ int main(void)
 	CHECK(sysconf(_SC_CLK_TCK) == CLK_TCK);
 	errno = 0;
 	CHECK(sysconf(-12345) == -1 && errno == EINVAL);
+
+	struct rlimit limit = { 0 };
+	CHECK(getrlimit(RLIMIT_DATA, &limit) == 0);
+	CHECK(limit.rlim_cur == RLIM_INFINITY && limit.rlim_max == RLIM_INFINITY);
+	CHECK(setrlimit(RLIMIT_DATA, &limit) == 0);
 
 	printf("%d checks failed\n", failed);
 	return failed != 0;
