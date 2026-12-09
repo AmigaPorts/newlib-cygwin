@@ -2,7 +2,11 @@
 
    popen() runs the command asynchronously with one end of a PIPE: channel as
    its input or output, and returns the other end.  An NP_ExitCode hook records
-   the command's return code, which pclose() waits for, in any task.  */
+   the command's return code, which pclose() waits for, in any task.
+
+   With "w", the command's output goes to the console, or to NIL: without one,
+   not to our stdout as in POSIX: AmigaOS 3.x can't duplicate a file handle,
+   and the shell closes SYS_Output when an asynchronous command ends.  */
 
 /* Starting a process takes far longer than any of this, so make it small.  */
 #pragma GCC optimize ("Os")
@@ -113,7 +117,9 @@ FILE *popen(const char *command, const char *type) {
 	return NULL;
 }
 
-/* Returns the command's AmigaDOS return code, as system() does.  */
+/* Returns the command's AmigaDOS return code, as system() does.  A Ctrl-C
+   while it waits stays with the caller, as pclose() has no process to pass it
+   on to, unlike waitpid().  */
 int pclose(FILE *fp) {
 	struct popen_child **p, *c;
 	LONG rc;
