@@ -3335,6 +3335,7 @@ am__objects_154 = libm/common/libm_a-atanl.$(OBJEXT) \
 @HAVE_FPMATH_H_TRUE@	libm/ld/libm_a-s_roundl.$(OBJEXT) \
 @HAVE_FPMATH_H_TRUE@	libm/ld/libm_a-scalblnl.$(OBJEXT) \
 @HAVE_FPMATH_H_TRUE@	libm/ld/libm_a-s_scalbnl.$(OBJEXT) \
+@HAVE_FPMATH_H_TRUE@	libm/ld/libm_a-s_sincosl.$(OBJEXT) \
 @HAVE_FPMATH_H_TRUE@	libm/ld/libm_a-s_sinl.$(OBJEXT) \
 @HAVE_FPMATH_H_TRUE@	libm/ld/libm_a-s_tanhl.$(OBJEXT) \
 @HAVE_FPMATH_H_TRUE@	libm/ld/libm_a-s_tanl.$(OBJEXT) \
@@ -5241,6 +5242,7 @@ libm_a_CFLAGS_libm_common = -fbuiltin -fno-math-errno
 @HAVE_FPMATH_H_TRUE@	libm/ld/s_roundl.c \
 @HAVE_FPMATH_H_TRUE@	libm/ld/scalblnl.c \
 @HAVE_FPMATH_H_TRUE@	libm/ld/s_scalbnl.c \
+@HAVE_FPMATH_H_TRUE@	libm/ld/s_sincosl.c \
 @HAVE_FPMATH_H_TRUE@	libm/ld/s_sinl.c \
 @HAVE_FPMATH_H_TRUE@	libm/ld/s_tanhl.c \
 @HAVE_FPMATH_H_TRUE@	libm/ld/s_tanl.c \
@@ -11403,6 +11405,8 @@ libm/ld/libm_a-scalblnl.$(OBJEXT): libm/ld/$(am__dirstamp) \
 	libm/ld/$(DEPDIR)/$(am__dirstamp)
 libm/ld/libm_a-s_scalbnl.$(OBJEXT): libm/ld/$(am__dirstamp) \
 	libm/ld/$(DEPDIR)/$(am__dirstamp)
+libm/ld/libm_a-s_sincosl.$(OBJEXT): libm/ld/$(am__dirstamp) \
+	libm/ld/$(DEPDIR)/$(am__dirstamp)
 libm/ld/libm_a-s_sinl.$(OBJEXT): libm/ld/$(am__dirstamp) \
 	libm/ld/$(DEPDIR)/$(am__dirstamp)
 libm/ld/libm_a-s_tanhl.$(OBJEXT): libm/ld/$(am__dirstamp) \
@@ -15232,6 +15236,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libm/ld/$(DEPDIR)/libm_a-s_rintl.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libm/ld/$(DEPDIR)/libm_a-s_roundl.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libm/ld/$(DEPDIR)/libm_a-s_scalbnl.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libm/ld/$(DEPDIR)/libm_a-s_sincosl.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libm/ld/$(DEPDIR)/libm_a-s_sinl.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libm/ld/$(DEPDIR)/libm_a-s_tanhl.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libm/ld/$(DEPDIR)/libm_a-s_tanl.Po@am__quote@
@@ -44723,6 +44728,20 @@ libm/ld/libm_a-s_scalbnl.obj: libm/ld/s_scalbnl.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libm/ld/s_scalbnl.c' object='libm/ld/libm_a-s_scalbnl.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libm_a_CPPFLAGS) $(CPPFLAGS) $(libm_a_CFLAGS) $(CFLAGS) -c -o libm/ld/libm_a-s_scalbnl.obj `if test -f 'libm/ld/s_scalbnl.c'; then $(CYGPATH_W) 'libm/ld/s_scalbnl.c'; else $(CYGPATH_W) '$(srcdir)/libm/ld/s_scalbnl.c'; fi`
+
+libm/ld/libm_a-s_sincosl.o: libm/ld/s_sincosl.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libm_a_CPPFLAGS) $(CPPFLAGS) $(libm_a_CFLAGS) $(CFLAGS) -MT libm/ld/libm_a-s_sincosl.o -MD -MP -MF libm/ld/$(DEPDIR)/libm_a-s_sincosl.Tpo -c -o libm/ld/libm_a-s_sincosl.o `test -f 'libm/ld/s_sincosl.c' || echo '$(srcdir)/'`libm/ld/s_sincosl.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libm/ld/$(DEPDIR)/libm_a-s_sincosl.Tpo libm/ld/$(DEPDIR)/libm_a-s_sincosl.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libm/ld/s_sincosl.c' object='libm/ld/libm_a-s_sincosl.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libm_a_CPPFLAGS) $(CPPFLAGS) $(libm_a_CFLAGS) $(CFLAGS) -c -o libm/ld/libm_a-s_sincosl.o `test -f 'libm/ld/s_sincosl.c' || echo '$(srcdir)/'`libm/ld/s_sincosl.c
+
+libm/ld/libm_a-s_sincosl.obj: libm/ld/s_sincosl.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libm_a_CPPFLAGS) $(CPPFLAGS) $(libm_a_CFLAGS) $(CFLAGS) -MT libm/ld/libm_a-s_sincosl.obj -MD -MP -MF libm/ld/$(DEPDIR)/libm_a-s_sincosl.Tpo -c -o libm/ld/libm_a-s_sincosl.obj `if test -f 'libm/ld/s_sincosl.c'; then $(CYGPATH_W) 'libm/ld/s_sincosl.c'; else $(CYGPATH_W) '$(srcdir)/libm/ld/s_sincosl.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libm/ld/$(DEPDIR)/libm_a-s_sincosl.Tpo libm/ld/$(DEPDIR)/libm_a-s_sincosl.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libm/ld/s_sincosl.c' object='libm/ld/libm_a-s_sincosl.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libm_a_CPPFLAGS) $(CPPFLAGS) $(libm_a_CFLAGS) $(CFLAGS) -c -o libm/ld/libm_a-s_sincosl.obj `if test -f 'libm/ld/s_sincosl.c'; then $(CYGPATH_W) 'libm/ld/s_sincosl.c'; else $(CYGPATH_W) '$(srcdir)/libm/ld/s_sincosl.c'; fi`
 
 libm/ld/libm_a-s_sinl.o: libm/ld/s_sinl.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libm_a_CPPFLAGS) $(CPPFLAGS) $(libm_a_CFLAGS) $(CFLAGS) -MT libm/ld/libm_a-s_sinl.o -MD -MP -MF libm/ld/$(DEPDIR)/libm_a-s_sinl.Tpo -c -o libm/ld/libm_a-s_sinl.o `test -f 'libm/ld/s_sinl.c' || echo '$(srcdir)/'`libm/ld/s_sinl.c

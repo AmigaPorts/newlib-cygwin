@@ -565,9 +565,7 @@ extern __stdargs float jnf (int, float);
 #if __GNU_VISIBLE
 extern __stdargs void sincos (double, double *, double *);
 extern __stdargs void sincosf (float, float *, float *);
-#ifdef __CYGWIN__
 extern __stdargs void sincosl (long double, long double *, long double *);
-#endif /* __CYGWIN__ */
 # ifndef exp10
 extern __stdargs double exp10 (double);
 # endif

@@ -39,6 +39,7 @@
 	%D%/s_roundl.c \
 	%D%/scalblnl.c \
 	%D%/s_scalbnl.c \
+	%D%/s_sincosl.c \
 	%D%/s_sinl.c \
 	%D%/s_tanhl.c \
 	%D%/s_tanl.c \
