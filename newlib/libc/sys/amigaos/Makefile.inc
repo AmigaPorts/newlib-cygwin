@@ -12,7 +12,7 @@ libc_a_SOURCES += \
 	%D%/__seterrno.c %D%/stat.c %D%/fstat.c %D%/mkdir.c %D%/chmod.c %D%/chdir.c \
 	%D%/gettimeofday.c %D%/sleep.c %D%/utime.c %D%/dirent.c %D%/kill.c %D%/sysconf.c %D%/link.c \
 	%D%/lock.c %D%/__gmtoffset.c %D%/clock_gettime.c %D%/fnmatch.c \
-	%D%/getrlimit.c %D%/popen.c %D%/posix_spawn.c %D%/posix_spawnattr.c
+	%D%/getrlimit.c %D%/popen.c %D%/posix_spawn.c %D%/posix_spawnattr.c %D%/access.c
 
 ## pipe.c overrides functions of open.c, lseek.c and fstat.c.  It comes after
 ## them in libc.a, so that the linker takes it only for pipe().
