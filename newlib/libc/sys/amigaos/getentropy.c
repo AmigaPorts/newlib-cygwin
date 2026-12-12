@@ -15,7 +15,11 @@
    cryptographic randomness: on an idle machine, and in an emulator that runs
    the same way every time, much of it can be guessed.
 
-   At most 256 bytes per call, as with glibc.  */
+   At most 256 bytes per call, as with glibc.
+
+   The syscalls/ connectors of newlib are not built for this target, so both
+   _getentropy, which _getentropy_r() calls, and the public name are defined
+   here, as in gettimeofday.c.  */
 
 #include <errno.h>
 #include <stdint.h>
@@ -54,7 +58,9 @@ static void mix_clock(uint32_t s[4]) {
 	mix(s, ev.ev_hi);
 }
 
-int getentropy(void *buffer, size_t length) {
+/* not inlined into getentropy(): one copy is enough */
+__attribute__((noinline))
+int _getentropy(void *buffer, size_t length) {
 	/* ChaCha's constant, "expand 32-byte k" */
 	uint32_t s[4] = { 0x61707865, 0x3320646e, 0x79622d32, 0x6b206574 };
 	unsigned char *p = buffer;
@@ -89,4 +95,8 @@ int getentropy(void *buffer, size_t length) {
 		length -= n;
 	}
 	return 0;
+}
+
+int getentropy(void *buffer, size_t length) {
+	return _getentropy(buffer, length);
 }
