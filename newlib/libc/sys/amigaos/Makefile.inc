@@ -1,10 +1,7 @@
 libc_a_SOURCES += \
 	%D%/getpid.c %D%/lseek.c %D%/unlink.c %D%/dummy.c %D%/open.c \
-	%D%/__fixdfsi.c %D%/__fixsfsi.c %D%/__fixunsdfsi.c %D%/__fixunssfsi.c \
-	%D%/__floatsidf.c %D%/__floatsisf.c %D%/__floatunsidf.c %D%/__floatunsisf.c \
-	%D%/__negdf2.c %D%/__negsf2.c \
 	%D%/isinf.c %D%/isnan.c \
-	%D%/cxxglue.c %D%/__dosbase.c %D%/__mathieeedoubbas.c \
+	%D%/cxxglue.c %D%/__dosbase.c \
 	%D%/abort.c %D%/basename.c %D%/dirname.c %D%/__nocommandline.c %D%/uname.c \
 	%D%/clock.c %D%/statvfs.c %D%/__stdiowin.c \
 	%D%/__seterrno.c %D%/stat.c %D%/fstat.c %D%/mkdir.c %D%/chmod.c %D%/chdir.c \
