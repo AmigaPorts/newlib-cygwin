@@ -1,6 +1,6 @@
 /* posix_spawn(), posix_spawnp(), wait() and waitpid(), from libnix.  It starts
    itself as the child, which the first argument tells what to do: see child().
-   volamos can't run it yet, as it doesn't have NP_Cli.  */
+   It skips itself where a new process can't have a CLI (NP_Cli).  */
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -210,8 +210,16 @@ static void test_results(void)
 	"not a program");
   check(wait(NULL) == -1, "no child after an error");
 
+  /* posix_spawnp() looks for a name without a path where the Shell looks for
+     commands, the current directory first, and the test may run from
+     anywhere.  */
+  char cwd[256], dir[256];
+  check(getcwd(cwd, sizeof(cwd)) == cwd, "getcwd()");
+  check(chdir("PROGDIR:") == 0, "chdir() to PROGDIR:");
   check(posix_spawnp(&pid, name, NULL, NULL, ARGS("--exit", "4"), environ) == 0
 	&& result(pid) == 4, "posix_spawnp()");
+  check(chdir(cwd) == 0 && getcwd(dir, sizeof(dir)) == dir
+	&& strcmp(dir, cwd) == 0, "chdir() back");
   check(result(start(NULL, ARGS("--progdir", self))) == 0, "PROGDIR:");
   check(result(start(NULL, ARGS("--module"))) == 0, "cli_Module");
 }
