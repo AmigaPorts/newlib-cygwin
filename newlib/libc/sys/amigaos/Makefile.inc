@@ -20,7 +20,7 @@ libc_a_SOURCES += %D%/pipe.c
 ## object of each name, so these replace stdlib's objects of the same
 ## names: the dlmalloc parts with no amiga counterpart become empty.
 libc_a_SOURCES += \
-	%D%/mallocr.cpp %D%/callocr.c %D%/reallocr.c \
+	%D%/mallocr.cpp %D%/callocr.c %D%/reallocr.c %D%/aligned_alloc.c \
 	%D%/cfreer.c %D%/freer.c %D%/malignr.c %D%/mallinfor.c %D%/malloptr.c \
 	%D%/mallstatsr.c %D%/msizer.c %D%/pvallocr.c %D%/vallocr.c
 

@@ -597,6 +597,10 @@ __regargs void MemMap::free(char *p) {
 		return;
 
 	MemMap::Node *node = (MemMap::Node*) p - 1;
+	// from aligned_alloc()? Then this is the block's real node.
+	if (node->leaf) {
+		node = (MemMap::Node*) node->leaf;
+	}
 	unsigned sz = node->size;
 	if (sz >= MAXSIZE) {
 		if (node->prev)

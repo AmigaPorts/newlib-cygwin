@@ -610,6 +610,7 @@ check_PROGRAMS =
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/mallocr.cpp \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/callocr.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/reallocr.c \
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/aligned_alloc.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/cfreer.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/freer.c \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/malignr.c \
@@ -1814,6 +1815,7 @@ am__objects_51 = libc/ssp/libc_a-chk_fail.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-mallocr.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-callocr.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-reallocr.$(OBJEXT) \
+@HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-aligned_alloc.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-cfreer.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-freer.$(OBJEXT) \
 @HAVE_LIBC_SYS_AMIGAOS_DIR_TRUE@	libc/sys/amigaos/libc_a-malignr.$(OBJEXT) \
@@ -7787,6 +7789,9 @@ libc/sys/amigaos/libc_a-callocr.$(OBJEXT):  \
 	libc/sys/amigaos/$(am__dirstamp) \
 	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
 libc/sys/amigaos/libc_a-reallocr.$(OBJEXT):  \
+	libc/sys/amigaos/$(am__dirstamp) \
+	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
+libc/sys/amigaos/libc_a-aligned_alloc.$(OBJEXT):  \
 	libc/sys/amigaos/$(am__dirstamp) \
 	libc/sys/amigaos/$(DEPDIR)/$(am__dirstamp)
 libc/sys/amigaos/libc_a-cfreer.$(OBJEXT):  \
@@ -14562,6 +14567,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-getentropy.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-pvallocr.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-reallocr.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-aligned_alloc.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-sleep.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-stat.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/amigaos/$(DEPDIR)/libc_a-statvfs.Po@am__quote@
@@ -32698,12 +32704,26 @@ libc/sys/amigaos/libc_a-reallocr.o: libc/sys/amigaos/reallocr.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-reallocr.o `test -f 'libc/sys/amigaos/reallocr.c' || echo '$(srcdir)/'`libc/sys/amigaos/reallocr.c
 
+libc/sys/amigaos/libc_a-aligned_alloc.o: libc/sys/amigaos/aligned_alloc.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-aligned_alloc.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-aligned_alloc.Tpo -c -o libc/sys/amigaos/libc_a-aligned_alloc.o `test -f 'libc/sys/amigaos/aligned_alloc.c' || echo '$(srcdir)/'`libc/sys/amigaos/aligned_alloc.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-aligned_alloc.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-aligned_alloc.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/aligned_alloc.c' object='libc/sys/amigaos/libc_a-aligned_alloc.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-aligned_alloc.o `test -f 'libc/sys/amigaos/aligned_alloc.c' || echo '$(srcdir)/'`libc/sys/amigaos/aligned_alloc.c
+
 libc/sys/amigaos/libc_a-reallocr.obj: libc/sys/amigaos/reallocr.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-reallocr.obj -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-reallocr.Tpo -c -o libc/sys/amigaos/libc_a-reallocr.obj `if test -f 'libc/sys/amigaos/reallocr.c'; then $(CYGPATH_W) 'libc/sys/amigaos/reallocr.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/reallocr.c'; fi`
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-reallocr.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-reallocr.Po
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/reallocr.c' object='libc/sys/amigaos/libc_a-reallocr.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-reallocr.obj `if test -f 'libc/sys/amigaos/reallocr.c'; then $(CYGPATH_W) 'libc/sys/amigaos/reallocr.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/reallocr.c'; fi`
+
+libc/sys/amigaos/libc_a-aligned_alloc.obj: libc/sys/amigaos/aligned_alloc.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-aligned_alloc.obj -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-aligned_alloc.Tpo -c -o libc/sys/amigaos/libc_a-aligned_alloc.obj `if test -f 'libc/sys/amigaos/aligned_alloc.c'; then $(CYGPATH_W) 'libc/sys/amigaos/aligned_alloc.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/aligned_alloc.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/amigaos/$(DEPDIR)/libc_a-aligned_alloc.Tpo libc/sys/amigaos/$(DEPDIR)/libc_a-aligned_alloc.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/amigaos/aligned_alloc.c' object='libc/sys/amigaos/libc_a-aligned_alloc.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/amigaos/libc_a-aligned_alloc.obj `if test -f 'libc/sys/amigaos/aligned_alloc.c'; then $(CYGPATH_W) 'libc/sys/amigaos/aligned_alloc.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/amigaos/aligned_alloc.c'; fi`
 
 libc/sys/amigaos/libc_a-cfreer.o: libc/sys/amigaos/cfreer.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/amigaos/libc_a-cfreer.o -MD -MP -MF libc/sys/amigaos/$(DEPDIR)/libc_a-cfreer.Tpo -c -o libc/sys/amigaos/libc_a-cfreer.o `test -f 'libc/sys/amigaos/cfreer.c' || echo '$(srcdir)/'`libc/sys/amigaos/cfreer.c
