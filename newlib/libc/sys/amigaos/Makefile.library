@@ -1,0 +1,78 @@
+# Optional classic newlib.library.  Build out of tree after installing
+# newlib, libnix and libgcc.  This file is independent of the static build.
+PREFIX ?= /opt/amiga
+CC = m68k-amigaos-gcc
+AR = m68k-amigaos-ar
+SIZE = m68k-amigaos-size
+SIM ?= volamos
+SIMFLAGS ?= --sanitize
+
+makefile := $(lastword $(MAKEFILE_LIST))
+src := $(dir $(abspath $(makefile)))
+target := $(PREFIX)/m68k-amigaos
+libc := $(target)/lib/libb/libc.a
+libinit := $(target)/libnix/lib/libinit.o
+vectors := $(src)newlib.def
+exports := $(shell sed -n 's/^VECTOR(\([a-z0-9_]*\))$$/\1/p' $(vectors))
+stubs := $(addprefix newlib-stub-,$(addsuffix .o,$(exports))) newlib-base.o
+archives := libnewlib.a libb/libnewlib.a libb32/libnewlib.a
+
+.PHONY: all install check
+all: newlib.library $(archives)
+
+# libinit.o supplies the Exec resident and its four standard vectors.
+# Use the 68000 base-relative newlib even for non-base-relative clients.
+# It leaves the caller's a4 intact across callbacks such as qsort's.
+# Reject accidental dependencies on mutable state in this single-base library.
+newlib.library: $(src)newlib-library.c $(vectors) $(libinit) $(libc) $(makefile)
+	$(CC) -mcrt=newlib -nostdlib -Os -fno-toplevel-reorder -fno-use-linker-plugin \
+	  $(libinit) $< $(libc) -lgcc -o $@
+	$(SIZE) $@ | awk 'NR == 2 && $$2 == 0 && $$3 == 0 { ok = 1 } END { exit !ok }' || \
+	  { echo "newlib.library must have no writable data or BSS" >&2; exit 1; }
+
+# Keep one entry per archive member.  The caller opens the library only
+# when the link actually needs a stub.  The CPU and FPU do not affect them.
+libb/libnewlib.a: flags = -fbaserel
+libb32/libnewlib.a: flags = -m68020-60 -fbaserel32
+libnewlib.a: $(stubs)
+libb/libnewlib.a: $(addprefix libb/,$(stubs))
+libb32/libnewlib.a: $(addprefix libb32/,$(stubs))
+$(archives):
+	$(RM) $@
+	$(AR) rcs $@ $^
+
+newlib-stub-%.o: $(src)newlib-stub.S $(vectors) $(makefile)
+	@mkdir -p $(@D)
+	$(CC) $(flags) -DSTUB=$(notdir $*) -c $< -o $@
+
+newlib-base.o libb/newlib-base.o libb32/newlib-base.o: $(src)newlib-stub.S $(makefile)
+	@mkdir -p $(@D)
+	$(CC) $(flags) -c $< -o $@
+
+install: all
+	install -d $(DESTDIR)$(target)
+	install -m 644 newlib.library $(DESTDIR)$(target)/
+	@set -e; multilibs=$$($(CC) -print-multi-lib); \
+	for multi in $$multilibs; do \
+	  dir=$${multi%%;*}; \
+	  case $$dir in \
+	    libb32/*) archive=libb32/libnewlib.a ;; \
+	    libb|libb/*) archive=libb/libnewlib.a ;; \
+	    *) archive=libnewlib.a ;; \
+	  esac; \
+	  install -d $(DESTDIR)$(target)/lib/$$dir; \
+	  install -m 644 $$archive $(DESTDIR)$(target)/lib/$$dir/; \
+	done
+
+test = $(CC) -mcrt=newlib -Os -fno-builtin $(src)newlib-library-test.c
+
+check: all
+	$(test) libnewlib.a -Wl,-Map,newlib-test.map -o newlib-test
+	grep -Fq 'libnewlib.a(newlib-stub-qsort.o)' newlib-test.map
+	$(SIM) $(SIMFLAGS) --libs-dir . --cpu 68000 ./newlib-test
+	$(test) -resident libb/libnewlib.a -o newlib-test-b
+	$(SIM) $(SIMFLAGS) --libs-dir . --cpu 68000 ./newlib-test-b
+	$(test) -m68020-60 -resident32 libb32/libnewlib.a -o newlib-test-b32
+	$(SIM) $(SIMFLAGS) --libs-dir . --cpu 68020 ./newlib-test-b32
+
+.DELETE_ON_ERROR:
