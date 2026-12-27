@@ -44,7 +44,12 @@ extern __IMPORT char *program_invocation_short_name;
 #define	ENOEXEC 8	/* Exec format error */
 #define	EBADF 9		/* Bad file number */
 #define	ECHILD 10	/* No children */
+#ifdef __WARPOS__
+/* Match bsdsocket.library's EWOULDBLOCK.  */
+#define	EAGAIN 35	/* No more processes */
+#else
 #define	EAGAIN 11	/* No more processes */
+#endif
 #define	ENOMEM 12	/* Not enough space */
 #define	EACCES 13	/* Permission denied */
 #define	EFAULT 14	/* Bad address */
@@ -70,7 +75,11 @@ extern __IMPORT char *program_invocation_short_name;
 #define	EPIPE 32	/* Broken pipe */
 #define	EDOM 33		/* Mathematics argument out of domain of function */
 #define	ERANGE 34	/* Result too large */
+#ifdef __WARPOS__
+#define	ENOMSG 11	/* No message of desired type */
+#else
 #define	ENOMSG 35	/* No message of desired type */
+#endif
 #define	EIDRM 36	/* Identifier removed */
 #ifdef __LINUX_ERRNO_EXTENSIONS__
 #define	ECHRNG 37	/* Channel number out of range */

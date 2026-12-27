@@ -169,6 +169,12 @@ int	      _svfwprintf_r (struct _reent *, FILE *, const wchar_t *,
 int	      _svfiwprintf_r (struct _reent *, FILE *, const wchar_t *, 
 				  va_list);
 extern FILE  *__sfp (struct _reent *);
+#ifdef __WARPOS__
+/* The DOS descriptor table holds the FILE that owns each open handle.  */
+extern int *__fp;
+extern int __maxfd;
+extern int _open_fpr (struct _reent *, const char *, int, int, FILE *);
+#endif
 extern int    __sflags (struct _reent *,const char*, int*);
 extern int    __sflush_r (struct _reent *,FILE *);
 #ifdef _STDIO_BSD_SEMANTICS

@@ -78,8 +78,18 @@ _fdopen_r (struct _reent *ptr,
     }
 #endif
 
+#ifdef __WARPOS__
+  /* open and socket already reserved a FILE for this descriptor.  */
+  if (fd < 0 || fd >= __maxfd || !__fp[fd])
+    {
+      _REENT_ERRNO(ptr) = EBADF;
+      return NULL;
+    }
+  fp = (FILE *) __fp[fd];
+#else
   if ((fp = __sfp (ptr)) == 0)
     return 0;
+#endif
 
   _newlib_flockfile_start (fp);
 

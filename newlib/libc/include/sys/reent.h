@@ -199,6 +199,15 @@ struct __sFILE {
 #endif
   _mbstate_t _mbstate;	/* for wide char stdio functions. */
   int   _flags2;        /* for future use */
+#ifdef __WARPOS__
+  /* WarpOS DOS and socket descriptor state.  */
+  int   _handle;
+  int   _amode;
+  int   _fdflags;
+  int   _open_flags;
+  int   _fcntl;
+  int   _nestcnt;
+#endif
 };
 
 #endif /* !__CYGWIN__ */

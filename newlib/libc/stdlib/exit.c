@@ -52,6 +52,7 @@ Supporting OS subroutines required: <<_exit>>.
 void
 exit (int code)
 {
+#ifndef __WARPOS__
 #ifdef _LITE_EXIT
   /* Refer to comments in __atexit.c for more details of lite exit.  */
   void __call_exitprocs (int, void *) __attribute__((weak));
@@ -62,5 +63,7 @@ exit (int code)
   if (__stdio_exit_handler != NULL)
     (*__stdio_exit_handler) ();
 
+#endif
+  /* WarpOS runs the exit handlers and flushes stdio in its .fini list.  */
   _exit (code);
 }

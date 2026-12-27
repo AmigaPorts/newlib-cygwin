@@ -1,0 +1,89 @@
+/*
+ * POSIX Compatibility Library for AmigaOS
+ *
+ * Written by Frank Wille <frank@phoenix.owl.de> in 2003-2005
+ *
+ * $Id$
+ *
+ * Adapted for NewLib3 by Dennis van der Boon in 2019
+ */
+
+
+#pragma pack(push,2)
+#include <dos/dos.h>
+#include <proto/dos.h>
+#pragma pack(pop)
+
+#include <stdarg.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include "fdflags.h"
+
+extern int * __fp;
+extern int __maxfd;
+
+int getfd (void);
+
+int fcntl(int fd, int cmd, ...)
+{
+  va_list vl;
+  int newfd,rc=0;
+  FILE * fp;
+
+  /* __fp holds __maxfd entries, so fd must be below it - the same guard
+     read.c, write.c, lseek.c and the rest use. */
+  if (fd >= __maxfd || fd < 0 || !(fp = (FILE *)__fp[fd]))
+    {
+    errno = EBADF;
+    return -1;
+    }
+
+  va_start(vl,cmd);
+
+  switch (cmd) {
+    case F_DUPFD:
+      if ((newfd = getfd()) < 0) {
+        rc = -1;
+        break;
+      }
+      __fp[newfd] = (int)fp;
+      fp->_nestcnt++;
+      break;
+
+    case F_GETFD:
+    case F_SETFD:
+      break;            /* close-on-exec() not implemented */
+
+    case F_GETFL:
+      rc = fp->_fcntl & (O_NONBLOCK | O_APPEND);
+      break;
+
+    case F_SETFL:
+      fp->_fcntl |= va_arg(vl,int) & (O_NONBLOCK | O_APPEND);
+      if (fp->_fcntl & O_APPEND) {
+        /* FDFL_DIRLOCK added 5 Dec 2026: open.c:180-181 puts a directory's
+           Lock() in _handle (fdflags.h:13), and Seek() below would be handed
+           it.  O_APPEND on a directory is as meaningless as on a socket, so
+           the existing EINVAL is the right answer for both.  Same omission as
+           fstat.c:75 and isatty.c:101 -- see tests/fourtest.c:1-9, where this
+           class was enumerated for lseek.c and ftruncate.c but these four
+           files were missed. */
+        if (fp->_fdflags & (FDFL_SOCKET | FDFL_DIRLOCK)) {
+          fp->_fcntl &= ~O_APPEND;
+          errno = EINVAL;
+          return -1;
+        }
+        Seek(fp->_handle,0,OFFSET_END);
+      }
+      break;
+
+    default:
+      errno = EINVAL;
+      rc = -1;
+      break;
+  }
+
+  va_end(vl);
+  return rc;
+}

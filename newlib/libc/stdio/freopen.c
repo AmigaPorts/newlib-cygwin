@@ -136,7 +136,11 @@ _freopen_r (struct _reent *ptr,
 
   if (file != NULL)
     {
+#ifdef __WARPOS__
+      f = _open_fpr (ptr, file, oflags, 0666, fp);
+#else
       f = _open_r (ptr, (char *) file, oflags, 0666);
+#endif
       e = _REENT_ERRNO(ptr);
     }
   else

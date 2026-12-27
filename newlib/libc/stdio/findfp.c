@@ -25,6 +25,13 @@
 #include <fcntl.h>
 #include <sys/lock.h>
 #include "local.h"
+#ifdef __WARPOS__
+#include "../sys/warpos/fdflags.h"
+#pragma pack(push,2)
+#include <proto/dos.h>
+#pragma pack(pop)
+extern int __stdin, __stdout, __stderr;
+#endif
 
 void (*__stdio_exit_handler) (void);
 
@@ -69,6 +76,14 @@ std (FILE *ptr,
   ptr->_flags = flags;
   ptr->_flags2 = 0;
   ptr->_file = file;
+#ifdef __WARPOS__
+  ptr->_handle = file == 0 ? __stdin : file == 1 ? __stdout : __stderr;
+  ptr->_fcntl = file == 0 ? O_RDONLY : O_WRONLY;
+  ptr->_fdflags = FDFL_STDIO;
+  if (IsInteractive (ptr->_handle))
+    ptr->_fdflags |= FDFL_INTERACTIVE;
+  __fp[file] = (int) ptr;
+#endif
   ptr->_bf._base = 0;
   ptr->_bf._size = 0;
   ptr->_lbfsize = 0;
@@ -197,6 +212,14 @@ found:
   fp->_file = -1;		/* no file */
   fp->_flags = 1;		/* reserve this slot; caller sets real flags */
   fp->_flags2 = 0;
+#ifdef __WARPOS__
+  fp->_handle = 0;
+  fp->_amode = 0;
+  fp->_fdflags = 0;
+  fp->_open_flags = 0;
+  fp->_fcntl = 0;
+  fp->_nestcnt = 0;
+#endif
 #ifndef __SINGLE_THREAD__
   __lock_init_recursive (fp->_lock);
 #endif

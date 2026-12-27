@@ -17,8 +17,25 @@
 #ifndef REENTRANT_SYSCALLS_PROVIDED
 
 /* We use the errno variable used by the system dependent layer.  */
+#ifdef __WARPOS__
+#include <errno.h>
+#include <stdio.h>
+extern int _open_fp (const char *, int, mode_t, FILE *);
+
+/* Reuse the caller's FILE when opening a stream.  A plain descriptor
+   open (including mkstemp and tmpfile) gets a new FILE from _open_fp.  */
+int
+_open_fpr (struct _reent *ptr, const char *file, int flags, int mode, FILE *fp)
+{
+  int ret = _open_fp (file, flags, mode, fp);
+  if (ret == -1)
+    _REENT_ERRNO(ptr) = errno;
+  return ret;
+}
+#else
 #undef errno
 extern int errno;
+#endif
 
 /*
 FUNCTION
@@ -44,12 +61,16 @@ _open_r (struct _reent *ptr,
      int flags,
      int mode)
 {
+#ifdef __WARPOS__
+  return _open_fpr (ptr, file, flags, mode, NULL);
+#else
   int ret;
 
   errno = 0;
   if ((ret = _open (file, flags, mode)) == -1 && errno != 0)
     _REENT_ERRNO(ptr) = errno;
   return ret;
+#endif
 }
 
 
