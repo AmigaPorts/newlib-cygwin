@@ -3,8 +3,8 @@
 /* Global timezone variables.  */
 
 /* Default timezone to GMT */
-#ifdef __WARPOS__
-/* The WarpOS headers declare these variables directly.  Only the classic
+#if defined (__MORPHOS__) || defined (__WARPOS__)
+/* Both PowerPC ports declare these variables directly.  Only the classic
    AmigaOS headers use an extra indirection through a library base.  */
 char *_tzname[2] = {"GMT", "GMT"};
 int _daylight = 0;

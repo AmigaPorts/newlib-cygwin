@@ -31,6 +31,11 @@
 #ifndef _SYS__TIMEVAL_H_
 #define _SYS__TIMEVAL_H_
 
+#ifdef DEVICES_TIMER_H_TIMEVAL_ALIAS
+/* MorphOS SDK 3.20 aliases timeval until the C library defines it.  */
+#undef timeval
+#undef DEVICES_TIMER_H_TIMEVAL_ALIAS
+#endif
 #include <sys/_types.h>
 
 #ifndef _SUSECONDS_T_DECLARED

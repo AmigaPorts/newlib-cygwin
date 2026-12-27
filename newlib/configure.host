@@ -445,6 +445,11 @@ case "${host}" in
 	posix_dir=posix
 	xdr_dir=xdr
 	;;
+  powerpc-*-morphos*)
+	sys_dir=morphos
+	have_crt0=no
+	newlib_cv_initfinit_array=no
+	;;
   *-*-netware*)
 	signal_dir=
 	sys_dir=netware
@@ -847,9 +852,17 @@ newlib_cflags="${newlib_cflags} -DCLOCK_PROVIDED -DMALLOC_PROVIDED -DEXIT_PROVID
   or1k*|or1knd*)
 	syscall_dir=syscalls
 	;;
-  powerpc-*-warpos*)
-	newlib_cflags="${newlib_cflags} -DMISSING_SYSCALL_NAMES -DMALLOC_PROVIDED -DHAVE_RENAME -DHAVE_BLKSIZE -mrelocatable"
-	# libglosswos supplies the retargetable locks instead of misc/lock.c.
+  powerpc-*-morphos* | powerpc-*-warpos*)
+	newlib_cflags="${newlib_cflags} -DMISSING_SYSCALL_NAMES -DMALLOC_PROVIDED -DHAVE_RENAME -DHAVE_BLKSIZE"
+	case "${sys_dir}" in
+	  morphos)
+	    newlib_cflags="${newlib_cflags} -mclib=newlib -DHAVE_FCNTL -DHAVE_OPENDIR -DNO_EXEC"
+	    ;;
+	  warpos)
+	    newlib_cflags="${newlib_cflags} -mrelocatable"
+	    ;;
+	esac
+	# Both ports supply retargetable locks instead of misc/lock.c.
 	NEWLIB_RETARGETABLE_LOCKING_TRUE='#'
 	NEWLIB_RETARGETABLE_LOCKING_FALSE=
 	;;
