@@ -28,3 +28,6 @@ libglosswos_a_SOURCES = \
 	%D%/stat.c %D%/symlink.c %D%/times.c %D%/truncate.c %D%/unlink.c \
 	%D%/usleep.c %D%/utime.c %D%/wait.c %D%/write.c %D%/amigapath.h \
 	%D%/bsdsocket.h %D%/fdflags.h %D%/prot.h %D%/sockstat.h %D%/warning.h
+
+## These replace string's objects of the same names in libc.a.
+libc_a_SOURCES += %D%/memcpy.c %D%/memmove.c %D%/wordcopy.h
