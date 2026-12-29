@@ -98,13 +98,27 @@ worker (struct _reent *ptr,
        int part3,
        int *part4)
 {
+#ifdef __WARPOS__
+  const char *slash = "/";
+  size_t n = strlen (part1);
+
+  /* A slash after a volume colon or another slash means the parent
+     drawer on AmigaDOS.  Leave an empty directory relative.  */
+  if (n == 0 || part1[n - 1] == ':' || part1[n - 1] == '/')
+    slash = "";
+#endif
+
   /*  Generate the filename and make sure that there isn't one called
       it already.  */
 
   while (1)
     {
       int t;
+#ifdef __WARPOS__
+      _sprintf_r (ptr, result, "%s%s%s%x.%x", part1, slash, part2, part3, *part4);
+#else
       _sprintf_r (ptr, result, "%s%s%x.%x", part1, part2, part3, *part4);
+#endif
       (*part4)++;
       t = _open_r (ptr, result, O_RDONLY, 0);
       if (t == -1)
