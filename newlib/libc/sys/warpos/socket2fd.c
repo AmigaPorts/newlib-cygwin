@@ -11,6 +11,7 @@
 
 #include "bsdsocket.h"
 #include <stdio.h>
+#include <fcntl.h>
 
 extern int __maxfd;
 extern int * __fp;
@@ -41,6 +42,7 @@ int __socket2fd_r(struct _reent *ptr, int s)
     if ((fp = __sfp (ptr)) == NULL)
       return -1;
     fp->_fdflags = FDFL_SOCKET | FDFL_INTERACTIVE;
+    fp->_fcntl = O_RDWR;
     fp->_file = fd;
     fp->_handle = s;
     __fp[fd] = (int) fp;

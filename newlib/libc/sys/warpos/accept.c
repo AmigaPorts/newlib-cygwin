@@ -8,7 +8,12 @@
  * Adapted for NewLib3 by Dennis van der Boon in 2018
  */
 
+#include <fcntl.h>
+#include <stdio.h>
 #include "bsdsocket.h"
+
+extern int * __fp;
+int close(int);
 
 int __Paccept(int fd, struct sockaddr *a, socklen_t *l)
 {
@@ -31,8 +36,19 @@ int __Paccept(int fd, struct sockaddr *a, socklen_t *l)
       if (newsock >= 0)
         CloseSocket(newsock);
       else
-        errno = Errno();
+        errno = __socket_errno();
     }
+    else if (((FILE *)__fp[fd])->_fcntl & O_NONBLOCK)
+      {
+      /* Some stacks inherit this flag, others leave the socket blocking.  */
+      if (fcntl(r,F_SETFL,O_NONBLOCK) < 0)
+        {
+        int error = errno;
+        close(r);
+        errno = error;
+        return -1;
+        }
+      }
 
     return r;
     }

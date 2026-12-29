@@ -18,6 +18,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
+#include <sys/ioctl.h>
 #include "fdflags.h"
 
 extern int * __fp;
@@ -28,7 +29,7 @@ int getfd_from (int);
 int fcntl(int fd, int cmd, ...)
 {
   va_list vl;
-  int newfd,rc=0;
+  int newfd,flags,rc=0;
   FILE * fp;
 
   /* __fp holds __maxfd entries, so fd must be below it - the same guard
@@ -63,26 +64,27 @@ int fcntl(int fd, int cmd, ...)
       break;            /* close-on-exec() not implemented */
 
     case F_GETFL:
-      rc = fp->_fcntl & (O_NONBLOCK | O_APPEND);
+      rc = fp->_fcntl & (O_ACCMODE | O_NONBLOCK | O_APPEND);
       break;
 
     case F_SETFL:
-      fp->_fcntl |= va_arg(vl,int) & (O_NONBLOCK | O_APPEND);
-      if (fp->_fcntl & O_APPEND) {
-        /* FDFL_DIRLOCK added 5 Dec 2026: open.c:180-181 puts a directory's
-           Lock() in _handle (fdflags.h:13), and Seek() below would be handed
-           it.  O_APPEND on a directory is as meaningless as on a socket, so
-           the existing EINVAL is the right answer for both.  Same omission as
-           fstat.c:75 and isatty.c:101 -- see tests/fourtest.c:1-9, where this
-           class was enumerated for lseek.c and ftruncate.c but these four
-           files were missed. */
+      flags = va_arg(vl,int) & (O_NONBLOCK | O_APPEND);
+      if (flags & O_APPEND) {
+        /* Only file handles can be passed to Seek.  */
         if (fp->_fdflags & (FDFL_SOCKET | FDFL_DIRLOCK)) {
-          fp->_fcntl &= ~O_APPEND;
           errno = EINVAL;
-          return -1;
+          rc = -1;
+          break;
         }
         Seek(fp->_handle,0,OFFSET_END);
       }
+      if (fp->_fdflags & FDFL_SOCKET) {
+        /* ioctl updates O_NONBLOCK only after the stack accepts it.  */
+        LONG on = (flags & O_NONBLOCK) != 0;
+        rc = ioctl(fd,FIONBIO,(char *)&on);
+        break;
+      }
+      fp->_fcntl = (fp->_fcntl & ~(O_NONBLOCK | O_APPEND)) | flags;
       break;
 
     default:

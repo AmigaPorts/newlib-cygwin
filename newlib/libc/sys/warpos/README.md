@@ -6,7 +6,12 @@ to the shared AmigaPorts Newlib tree. Keep the individual file notices,
 including those by Frank Wille and [Olaf Barthel](https://github.com/obarthel).
 
 * The upstream `libgloss` sources here build as `libglosswos.a`. Newlib
-  supplies errno. The port provides the allocator and WarpOS locking.
+  supplies errno, ffs and time. The port provides the allocator and WarpOS locking.
+  The socket wrappers translate BSD error numbers, including SO_ERROR, to
+  the existing Newlib errno values.
+* Use the [updated timer header](https://github.com/DvdBoon/Newlib_WarpOS/commit/524dcca283e3bbfe3ffc2326b8895921a440ee93)
+  or apply the matching patch in the toolchain build before compiling Newlib.
+  Both header orders must give signed 32-bit timeval fields.
 * Compare upstream's target headers and its changes to stdio, environment,
   locale and time handling when updating the port. Rebuild consumers of
   private Newlib structures such as `_reent` when changing versions.

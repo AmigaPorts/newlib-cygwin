@@ -35,10 +35,7 @@ extern int __socket_select(int,fd_set *,fd_set *,fd_set *,
 /* Microseconds to wait on each file, when there is an infinite timeout. */
 #define WAIT_MICROS 1000
 
-/* Longest single WaitTime() chunk.  tv_sec is a 32-bit field, so
-   tv_sec * 1000000 does not fit above 2147 seconds.  Both timed waits below already
-   clamped to 1000 seconds expressed in microseconds, as a bare 1000000000 in
-   two places; nanosleep.c:23 chunks at the same 1000 seconds. */
+/* Bound the timeout before converting signed seconds to microseconds.  */
 #define MAX_WAIT_SECS   1000
 #define MAX_WAIT_MICROS 1000000000
 
@@ -109,8 +106,6 @@ int select(int nfds, fd_set *readfds, fd_set *writefds,
     nfds = __maxfd;
 
   if (timeout) {
-    /* POSIX: a negative time, or a tv_usec outside [0,1000000), is an error.
-       A large tv_sec is not: both timed waits below clamp it. */
     if (timeout->tv_sec < 0 ||
         timeout->tv_usec < 0 || timeout->tv_usec >= 1000000) {
       errno = EINVAL;

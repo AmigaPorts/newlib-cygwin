@@ -19,7 +19,7 @@ int __Pconnect(int fd, const struct sockaddr *a, socklen_t l)
   if ((s = __init_bsdsocket(fd)) >= 0) {
     r = connect(s,a,l);
     if (r == -1)
-     errno = Errno();
+     errno = __socket_errno();
     return r;
     }
 
