@@ -20,9 +20,11 @@
 
 extern char *__amigapath(const char *path);
 
-/* overwrites vclib-rename(), as POSIX requires the "to"-file to be deleted */
+/* _rename_r copies the syscall errno into the caller's reentrancy data.  */
+#undef errno
+extern int errno;
 
-int rename(const char *from,const char *to)
+int _rename(const char *from,const char *to)
 {
   char to_dos[PATH_MAX],from_dos[PATH_MAX];
   const char *p;

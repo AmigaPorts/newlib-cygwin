@@ -848,7 +848,7 @@ newlib_cflags="${newlib_cflags} -DCLOCK_PROVIDED -DMALLOC_PROVIDED -DEXIT_PROVID
 	syscall_dir=syscalls
 	;;
   powerpc-*-warpos*)
-	newlib_cflags="${newlib_cflags} -DMISSING_SYSCALL_NAMES -DMALLOC_PROVIDED -mrelocatable"
+	newlib_cflags="${newlib_cflags} -DMISSING_SYSCALL_NAMES -DMALLOC_PROVIDED -DHAVE_RENAME -DHAVE_BLKSIZE -mrelocatable"
 	# libglosswos supplies the retargetable locks instead of misc/lock.c.
 	NEWLIB_RETARGETABLE_LOCKING_TRUE='#'
 	NEWLIB_RETARGETABLE_LOCKING_FALSE=

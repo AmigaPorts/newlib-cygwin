@@ -51,8 +51,7 @@ Supporting OS subroutines required: <<link>>, <<unlink>>, or <<rename>>.
 #include <stdio.h>
 #include <sys/unistd.h>
 
-/* WarpOS supplies rename directly and calls it from _rename_r.  */
-#if !defined(__WARPOS__) && !defined(_REENT_ONLY) && !( \
+#if !defined(_REENT_ONLY) && !( \
     defined(REENTRANT_SYSCALLS_PROVIDED) && defined(MISSING_SYSCALL_NAMES))
 
 int

@@ -18,12 +18,8 @@
 #ifndef REENTRANT_SYSCALLS_PROVIDED
 
 /* We use the errno variable used by the system dependent layer.  */
-#ifdef __WARPOS__
-#include <errno.h>
-#else
 #undef errno
 extern int errno;
-#endif
 
 /*
 FUNCTION
@@ -50,10 +46,7 @@ _rename_r (struct _reent *ptr,
 {
   int ret = 0;
 
-#ifdef __WARPOS__
-  if ((ret = rename (old, new)) == -1)
-    _REENT_ERRNO(ptr) = errno;
-#elif defined (HAVE_RENAME)
+#ifdef HAVE_RENAME
   errno = 0;
   if ((ret = _rename (old, new)) == -1 && errno != 0)
     _REENT_ERRNO(ptr) = errno;

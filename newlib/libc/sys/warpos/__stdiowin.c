@@ -216,7 +216,8 @@ int __mystat(struct stat *buf,struct FileInfoBlock *fib)
     ((fib->fib_Date.ds_Days+2922)*1440+fib->fib_Date.ds_Minute)*60+
      fib->fib_Date.ds_Tick/TICKS_PER_SECOND;
    buf->st_atim.tv_nsec=buf->st_mtim.tv_nsec=buf->st_ctim.tv_nsec=0;
-   buf->st_blksize=512;
+   /* Batch regular file I/O across the PPC to 68k boundary.  */
+   buf->st_blksize=S_ISREG(buf->st_mode) ? 16384 : 512;
    buf->st_blocks=fib->fib_NumBlocks;
    return 0;
 }

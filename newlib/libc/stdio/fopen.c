@@ -158,11 +158,6 @@ _fopen_r (struct _reent *ptr,
 #endif
 
   _newlib_flockfile_end (fp);
-#ifdef __WARPOS__
-  /* Reduce the number of calls across the PPC to 68k boundary.  */
-  if (fp->_flags & (__SRW | __SRD))
-    setvbuf (fp, NULL, _IOFBF, 16384);
-#endif
   return fp;
 }
 
