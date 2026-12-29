@@ -20,21 +20,65 @@
 extern void __seterrno(void);
 extern int __maxfd;
 extern int * __fp;
+extern int __stdin;
+extern int __stdout;
 
+FILE *__sfp(struct _reent *);
 void __close_socket(int s);
+
+/* A stream gives up its descriptor while dup() copies of it are open.
+   fclose() frees its FILE and freopen() gives it another handle, so the
+   copies get a FILE of their own.  */
+static int split_copies(FILE *fp)
+{
+  FILE *raw = __sfp(_REENT);
+
+  if (!raw)
+    return -1;
+  raw->_handle = fp->_handle;
+  raw->_amode = fp->_amode;
+  raw->_fdflags = fp->_fdflags;
+  raw->_open_flags = fp->_open_flags;
+  raw->_fcntl = fp->_fcntl;
+  raw->_nestcnt = fp->_nestcnt - 1;
+  for (int i = 0; i < __maxfd; ++i)
+    if (__fp[i] == (int)fp)
+      __fp[i] = (int)raw;
+  fp->_handle = 0;
+  fp->_amode = 0;
+  fp->_fdflags = 0;
+  fp->_fcntl = 0;
+  fp->_nestcnt = 0;
+  return 0;
+}
 
 int _close(int file)
 {
   int r;
   FILE * fp;
-  if (file < __maxfd && file > 2)
+  if (file >= 0 && file < __maxfd)
     {
     if (fp = (FILE *)__fp[file])
       {
       if (fp->_nestcnt)
         {
+        if (fp->_flags == 1 || fp->_file != file)
+          fp->_nestcnt--;
+        else if (split_copies(fp) < 0)
+          return -1;
         __fp[file] = 0;
-        fp->_nestcnt--;
+        return 0;
+        }
+      /* The Shell closes its own handles; only the number is given back.  */
+      if (!(fp->_fdflags & (FDFL_SOCKET | FDFL_DIRLOCK))
+          && (fp->_handle == __stdin || fp->_handle == __stdout))
+        {
+        fp->_handle = 0;
+        fp->_fdflags = 0;
+        fp->_fcntl = 0;
+        __fp[file] = 0;
+        if (fp->_flags == 1)
+          release_raw_file(fp);
         return 0;
         }
       if (fp->_fdflags & FDFL_SOCKET)
@@ -60,11 +104,13 @@ int _close(int file)
            NameFromFH needs the handle, so the name is taken before Close and
            the protection applied after.  Failing to recover the name or to set
            the protection does not fail the close - the file is shut either
-           way, and returning -1 here would be worse than a wrong mode. */
+           way, and returning -1 here would be worse than a wrong mode.
+           A file from tmpfile() is deleted instead: AmigaDOS refuses that
+           while it is open. */
         char namebuf[PATH_MAX];
         int  havename = 0;
 
-        if (fp->_fdflags & FDFL_MODESET)
+        if (fp->_fdflags & (FDFL_MODESET | FDFL_DELETE))
           havename = NameFromFH(fp->_handle, (STRPTR)namebuf,
                                 (LONG)sizeof namebuf) ? 1 : 0;
 
@@ -85,7 +131,10 @@ int _close(int file)
              select.c where usleep(0) left EINVAL behind. */
           int saved_errno = errno;
 
-          __set_prot(namebuf, (mode_t)fp->_amode);
+          if (fp->_fdflags & FDFL_DELETE)
+            DeleteFile((STRPTR)namebuf);
+          else
+            __set_prot(namebuf, (mode_t)fp->_amode);
           errno = saved_errno;
           }
         }

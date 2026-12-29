@@ -148,7 +148,11 @@ typedef _ssize_t ssize_t;
 #endif
 
 #if __BSD_VISIBLE || __XSI_VISIBLE
+#ifdef __WARPOS__
+#define P_tmpdir        "T:"
+#else
 #define P_tmpdir        "/tmp"
+#endif
 #endif
 
 #ifndef SEEK_SET

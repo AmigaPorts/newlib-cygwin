@@ -44,6 +44,9 @@ Supporting OS subroutines required: <<close>>, <<fstat>>, <<getpid>>,
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
+#ifdef __WARPOS__
+#include "../sys/warpos/fdflags.h"
+#endif
 
 #ifndef O_BINARY
 # define O_BINARY 0
@@ -72,6 +75,12 @@ _tmpfile_r (struct _reent *ptr)
   e = _REENT_ERRNO(ptr);
   if (!fp)
     _close_r (ptr, fd);
+#ifdef __WARPOS__
+  /* AmigaDOS does not delete an open file, so close does it.  */
+  if (fp)
+    fp->_fdflags |= FDFL_DELETE;
+  else
+#endif
   (void) _remove_r (ptr, f);
   _REENT_ERRNO(ptr) = e;
   return fp;

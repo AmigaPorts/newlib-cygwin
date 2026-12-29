@@ -93,9 +93,9 @@ void __seterrno(void)
   errno=*ptr;
 }
 
-int getfd (void)
+/* The lowest free number from fd up.  */
+int getfd_from (int fd)
 {
-int fd = 3;
 while(fd < __maxfd)
   {
   if (!__fp[fd])
@@ -103,7 +103,7 @@ while(fd < __maxfd)
   ++fd;
   }
 
-  if (fd == __maxfd)
+  while (fd >= __maxfd)
     {
     int n = __maxfd + __maxfd + 8;
     int *grown = realloc(__fp, n * sizeof(int));
@@ -118,6 +118,11 @@ while(fd < __maxfd)
 	__fp[__maxfd++] = 0;
     }
 return fd;
+}
+
+int getfd (void)
+{
+return getfd_from(0);
 }
 
 static int open_file (const char *, int, mode_t, FILE *);
