@@ -57,10 +57,9 @@ unsigned sleep(unsigned int secs)
 
       GetSysTimePPC(&after);
 
-      /* tv_sec is unsigned here (sys/_timeval.h maps it onto the AmigaOS
-         tv_secs), so a clock that appears to go backwards gives a huge
-         difference -- the >= test below takes that to "nothing left". */
-      elapsed = (unsigned)(after.tv_sec - before.tv_sec);
+      /* A backward clock adjustment does not count as elapsed time.  */
+      elapsed = after.tv_sec < before.tv_sec ? 0
+                : (unsigned)after.tv_sec - (unsigned)before.tv_sec;
 
       errno = EINTR;
       return (elapsed >= left) ? 0 : left - elapsed;

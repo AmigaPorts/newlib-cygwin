@@ -51,16 +51,10 @@ typedef	_TIME_T_	time_t;
 /*
  * Structure returned by gettimeofday(2) system call, and used in other calls.
  */
-#if defined(__WARPOS__) && defined(DEVICES_TIMER_H)
-/* The WarpOS SDK already supplied struct timeval.  */
-#define tv_sec tv_secs
-#define tv_usec tv_micro
-#else
 struct timeval {
 	time_t		tv_sec;		/* seconds */
 	suseconds_t	tv_usec;	/* and microseconds */
 };
-#endif
 #endif /* _TIMEVAL_DEFINED */
 
 #endif /* !_SYS__TIMEVAL_H_ */

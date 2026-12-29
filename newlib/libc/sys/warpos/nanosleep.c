@@ -92,14 +92,8 @@ int nanosleep(const struct timespec *requested_time, struct timespec *remaining_
 
       GetSysTimePPC(&s);
 
-      /* Elapsed as a (seconds, microseconds) pair, borrowing by hand.  No
-         product is formed, so a request longer than 4294 seconds is still
-         handled.  tv_sec and tv_usec are UNSIGNED here (sys/_timeval.h maps
-         them onto the AmigaOS tv_secs/tv_micro), so a clock that appears to go
-         backwards would wrap -- that case is taken as "nothing elapsed".
-         The old code did "rs = reqtv.tv_sec - (s.tv_sec-f.tv_sec)" with a
-         separate microsecond line and "ru %= 1000000L", which left tv_nsec
-         negative whenever s.tv_usec < f.tv_usec. */
+      /* Subtract seconds and microseconds separately so long waits do
+         not overflow.  Treat a backward clock adjustment as zero elapsed.  */
       if (s.tv_sec < f.tv_sec)
         {
         esec = 0;
@@ -107,12 +101,12 @@ int nanosleep(const struct timespec *requested_time, struct timespec *remaining_
         }
       else if (s.tv_usec >= f.tv_usec)
         {
-        esec  = (unsigned long)(s.tv_sec - f.tv_sec);
+        esec  = (unsigned long)s.tv_sec - (unsigned long)f.tv_sec;
         eusec = (unsigned long)(s.tv_usec - f.tv_usec);
         }
       else if (s.tv_sec > f.tv_sec)
         {
-        esec  = (unsigned long)(s.tv_sec - f.tv_sec) - 1UL;
+        esec  = (unsigned long)s.tv_sec - (unsigned long)f.tv_sec - 1UL;
         eusec = USEC_PER_SEC - (unsigned long)(f.tv_usec - s.tv_usec);
         }
       else
@@ -121,20 +115,19 @@ int nanosleep(const struct timespec *requested_time, struct timespec *remaining_
         eusec = 0;
         }
 
-      rs = (long)reqtv.tv_sec  - (long)esec;
-      ru = (long)reqtv.tv_usec - (long)eusec;
-
-      if (ru < 0)
+      /* A forward clock adjustment can exceed the requested interval.
+         Leave the remainder at zero in that case.  */
+      if (esec < (unsigned long)reqtv.tv_sec
+          || (esec == (unsigned long)reqtv.tv_sec
+              && eusec < (unsigned long)reqtv.tv_usec))
         {
-        ru += USEC_PER_SEC;
-        rs--;
-        }
-
-      /* the wait can overrun the request; POSIX has no negative remainder */
-      if (rs < 0)
-        {
-        rs = 0;
-        ru = 0;
+        rs = reqtv.tv_sec - (long)esec;
+        ru = reqtv.tv_usec - (long)eusec;
+        if (ru < 0)
+          {
+          ru += USEC_PER_SEC;
+          rs--;
+          }
         }
       }
 
