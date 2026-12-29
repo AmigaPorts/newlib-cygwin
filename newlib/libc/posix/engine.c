@@ -144,7 +144,7 @@ matcher(
 )
 {
 	char *endp;
-	size_t i;
+	int i;
 	struct match mv;
 	struct match *m = &mv;
 	char *dp = NULL;

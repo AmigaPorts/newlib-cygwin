@@ -1253,7 +1253,7 @@ freeset(
 	cset *cs
 )
 {
-	size_t i;
+	int i;
 	cset *top = &p->g->sets[p->g->ncsets];
 	size_t css = (size_t)p->g->csetsize;
 
@@ -1280,7 +1280,7 @@ freezeset(
 )
 {
 	short h = cs->hash;
-	size_t i;
+	int i;
 	cset *top = &p->g->sets[p->g->ncsets];
 	cset *cs2;
 	size_t css = (size_t)p->g->csetsize;
@@ -1314,7 +1314,7 @@ firstch(
 	cset *cs
 )
 {
-	size_t i;
+	int i;
 	size_t css = (size_t)p->g->csetsize;
 
 	for (i = 0; i < css; i++)
@@ -1334,7 +1334,7 @@ nch(
 	cset *cs
 )
 {
-	size_t i;
+	int i;
 	size_t css = (size_t)p->g->csetsize;
 	int n = 0;
 
