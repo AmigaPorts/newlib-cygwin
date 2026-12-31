@@ -78,8 +78,28 @@ _fdopen_r (struct _reent *ptr,
     }
 #endif
 
+#ifdef __WARPOS__
+  /* open and socket already reserved a FILE for this descriptor.  */
+  if (fd < 0 || fd >= __maxfd || !__fp[fd])
+    {
+      _REENT_ERRNO(ptr) = EBADF;
+      return NULL;
+    }
+  /* A copy made by dup has the FILE of the original.  When that is a stream
+     already, it stays as it is and the copy gets a stream of its own, which
+     reads, writes and closes through __fp[fd].  */
+  fp = (FILE *) __fp[fd];
+  if (fp->_flags != 1)
+    {
+      if (fp->_file == fd)	/* the stream of fd itself keeps its buffer */
+	flags |= fp->_flags & (__SLBF | __SNBF | __SMBF);
+      else if ((fp = __sfp (ptr)) == 0)
+	return NULL;
+    }
+#else
   if ((fp = __sfp (ptr)) == 0)
     return 0;
+#endif
 
   _newlib_flockfile_start (fp);
 

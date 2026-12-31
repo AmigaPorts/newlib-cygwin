@@ -435,6 +435,12 @@ case "${host}" in
 	# libc/sys/amigaos installs its crt0 as newlib-crt0.o
 	have_crt0="no"
   	;;
+  powerpc-*-warpos*)
+	sys_dir=warpos
+	# WarpOS uses a 68k loader and PowerPC startup instead of crt0.
+	have_crt0=no
+	newlib_cv_initfinit_array=no
+	;;
   *-*-cygwin*)
 	posix_dir=posix
 	xdr_dir=xdr
@@ -840,6 +846,12 @@ newlib_cflags="${newlib_cflags} -DCLOCK_PROVIDED -DMALLOC_PROVIDED -DEXIT_PROVID
 	;;
   or1k*|or1knd*)
 	syscall_dir=syscalls
+	;;
+  powerpc-*-warpos*)
+	newlib_cflags="${newlib_cflags} -DMISSING_SYSCALL_NAMES -DMALLOC_PROVIDED -DHAVE_RENAME -DHAVE_BLKSIZE -mrelocatable"
+	# libglosswos supplies the retargetable locks instead of misc/lock.c.
+	NEWLIB_RETARGETABLE_LOCKING_TRUE='#'
+	NEWLIB_RETARGETABLE_LOCKING_FALSE=
 	;;
   powerpc*-*-eabialtivec*)
 	default_newlib_io_long_long="yes"

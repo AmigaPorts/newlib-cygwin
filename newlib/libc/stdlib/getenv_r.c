@@ -56,12 +56,49 @@ permit '=' to be in identifiers.
 #include <string.h>
 #include "envlock.h"
 
+#ifdef __WARPOS__
+#pragma pack(push,2)
+#include <dos/dos.h>
+#include <dos/var.h>
+#include <proto/dos.h>
+#pragma pack(pop)
+#include <limits.h>
+
+/* DOS variables can change outside libc.  Read them afresh but retain
+   storage for each name so another getenv does not invalidate its value.  */
+struct env_value
+{
+  struct env_value *next;
+  char *value;
+  size_t size;
+  char name[];
+};
+
+static struct env_value *env_values;
+
+static void
+free_env_values (void)
+{
+  while (env_values)
+    {
+      struct env_value *entry = env_values;
+      env_values = entry->next;
+      free (entry->value);
+      free (entry);
+    }
+}
+
+/* Run before the WarpOS malloc pool is released at priority 110.  */
+static void *const fini_env[2] __attribute__ ((section (".fini"), used))
+  = { (void *) free_env_values, (void *) 120 };
+#else
 extern char **environ;
 
 /* Only deal with a pointer to environ, to work around subtle bugs with shared
    libraries and/or small data systems where the user declares his own
    'environ'.  */
 static char ***p_environ = &environ;
+#endif
 
 /*
  * _findenv --
@@ -77,6 +114,64 @@ _findenv_r (struct _reent *reent_ptr,
 	register const char *name,
 	int *offset)
 {
+#ifdef __WARPOS__
+  struct env_value *entry;
+  char *result = NULL;
+
+  /* DOS variables do not occupy slots in environ.  */
+  if (offset)
+    *offset = -1;
+  if (!name || !*name || strchr (name, '='))
+    return NULL;
+
+  ENV_LOCK;
+  for (entry = env_values; entry; entry = entry->next)
+    if (!strcmp (name, entry->name))
+      break;
+  if (!entry)
+    {
+      size_t len = strlen (name) + 1;
+      if (len > (size_t) -1 - sizeof (*entry))
+        goto out;
+      entry = _malloc_r (reent_ptr, sizeof (*entry) + len);
+      if (!entry)
+        goto out;
+      memcpy (entry->name, name, len);
+      entry->size = 128;
+      entry->value = _malloc_r (reent_ptr, entry->size);
+      if (!entry->value)
+        {
+          _free_r (reent_ptr, entry);
+          goto out;
+        }
+      entry->next = env_values;
+      env_values = entry;
+    }
+
+  for (;;)
+    {
+      LONG len = GetVar ((STRPTR) name, (STRPTR) entry->value,
+                         (LONG) entry->size, GVF_BINARY_VAR);
+      if (len < 0)
+        break;
+      /* A full buffer can mean truncation.  GetVar takes a signed size.  */
+      if ((size_t) len + 1 < entry->size)
+        {
+          result = entry->value;
+          break;
+        }
+      if (entry->size > LONG_MAX / 2)
+        break;
+      char *value = _realloc_r (reent_ptr, entry->value, entry->size * 2);
+      if (!value)
+        break;
+      entry->value = value;
+      entry->size *= 2;
+    }
+out:
+  ENV_UNLOCK;
+  return result;
+#else
   register int len;
   register char **p;
   const char *c;
@@ -109,6 +204,7 @@ _findenv_r (struct _reent *reent_ptr,
     }
   ENV_UNLOCK;
   return NULL;
+#endif
 }
 
 /*

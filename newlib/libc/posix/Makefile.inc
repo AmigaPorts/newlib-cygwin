@@ -1,3 +1,10 @@
+if HAVE_LIBC_SYS_WARPOS_DIR
+## WarpOS supplies the other POSIX interfaces in libglosswos.
+libc_a_SOURCES += \
+	%D%/collate.c %D%/collcmp.c \
+	%D%/regcomp.c %D%/regerror.c %D%/regexec.c %D%/regfree.c
+endif
+
 if HAVE_POSIX_DIR
 
 libc_a_SOURCES += \

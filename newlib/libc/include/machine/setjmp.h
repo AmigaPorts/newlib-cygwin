@@ -1,3 +1,6 @@
+#ifdef __WARPOS__
+#include <_ansi.h>
+#endif
 
 _BEGIN_STD_C
 

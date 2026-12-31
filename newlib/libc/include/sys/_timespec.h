@@ -37,6 +37,10 @@
 #define	_SYS__TIMESPEC_H_
 
 #include <sys/_types.h>
+#ifdef __WARPOS__
+/* Resolve the SDK timer.device aliases before declaring tv_sec.  */
+#include <sys/_timeval.h>
+#endif
 
 #if !defined(__time_t_defined) && !defined(_TIME_T_DECLARED)
 typedef	_TIME_T_	time_t;

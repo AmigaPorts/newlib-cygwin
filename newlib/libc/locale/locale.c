@@ -536,6 +536,15 @@ restart:
   /* "POSIX" is translated to "C", as on Linux. */
   if (!strcmp (locale, "POSIX"))
     strcpy (locale, "C");
+
+#if defined (__WARPOS__) && !defined (__HAVE_LOCALE_INFO__)
+  /* Only the C locale supplies these categories.  Keep the C charset
+     extensions and allow LC_CTYPE and LC_MESSAGES to select a charset.  */
+  if ((category == LC_NUMERIC || category == LC_MONETARY || category == LC_TIME)
+      && !(locale[0] == 'C'
+           && (locale[1] == '\0' || locale[1] == '-' || locale[1] == '.')))
+    FAIL;
+#endif
   if (!strcmp (locale, "C"))				/* Default "C" locale */
     strcpy (charset, "ASCII");
   else if (locale[0] == 'C'

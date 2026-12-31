@@ -124,7 +124,11 @@ _fopen_r (struct _reent *ptr,
   if ((fp = __sfp (ptr)) == NULL)
     return NULL;
 
+#ifdef __WARPOS__
+  if ((f = _open_fpr (ptr, file, oflags, 0666, fp)) < 0)
+#else
   if ((f = _open_r (ptr, file, oflags, 0666)) < 0)
+#endif
     {
       _newlib_sfp_lock_start (); 
       fp->_flags = 0;		/* release */

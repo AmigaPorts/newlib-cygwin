@@ -32,6 +32,9 @@
 #define _SSP_STDIO_H_
 
 #include <ssp/ssp.h>
+#ifdef __WARPOS__
+#include <sys/_types.h>
+#endif
 
 __BEGIN_DECLS
 int __sprintf_chk(char *__restrict, int, size_t, const char *__restrict, ...)

@@ -29,6 +29,13 @@
 #include <errno.h>
 #include "envlock.h"
 
+#ifdef __WARPOS__
+#pragma pack(push,2)
+#include <dos/dos.h>
+#include <dos/var.h>
+#include <proto/dos.h>
+#pragma pack(pop)
+#else
 extern char **environ;
 extern char *initial_env[];
 
@@ -39,6 +46,7 @@ static char ***p_environ = &environ;
 
 /* _findenv_r is defined in getenv_r.c.  */
 extern char *_findenv_r (struct _reent *, const char *, int *);
+#endif
 
 /*
  * _setenv_r --
@@ -54,6 +62,26 @@ _setenv_r (struct _reent *reent_ptr,
 	const char *value,
 	int rewrite)
 {
+#ifdef __WARPOS__
+  char probe[1];
+  int result = 0;
+
+  if (!name || !*name || strchr (name, '=') || !value)
+    {
+      _REENT_ERRNO(reent_ptr) = EINVAL;
+      return -1;
+    }
+
+  ENV_LOCK;
+  if ((rewrite || GetVar ((STRPTR) name, (STRPTR) probe, 1, GVF_BINARY_VAR) < 0)
+      && !SetVar ((STRPTR) name, (STRPTR) value, -1, LV_VAR))
+    {
+      _REENT_ERRNO(reent_ptr) = ENOMEM;
+      result = -1;
+    }
+  ENV_UNLOCK;
+  return result;
+#else
   register char *C;
   int l_value, offset;
 
@@ -123,6 +151,7 @@ _setenv_r (struct _reent *reent_ptr,
   ENV_UNLOCK;
 
   return 0;
+#endif
 }
 
 /*
@@ -133,8 +162,10 @@ int
 _unsetenv_r (struct _reent *reent_ptr,
         const char *name)
 {
+#ifndef __WARPOS__
   register char **P;
   int offset;
+#endif
  
   /* Name cannot be NULL, empty, or contain an equal sign.  */ 
   if (name == NULL || name[0] == '\0' || strchr(name, '='))
@@ -145,6 +176,12 @@ _unsetenv_r (struct _reent *reent_ptr,
 
   ENV_LOCK;
 
+#ifdef __WARPOS__
+  /* DeleteVar removes one entry.  Leaving a shadowed global in ENV:
+     would expose it to GetVar again.  Never touch the ENVARC: copy.  */
+  DeleteVar ((STRPTR) name, LV_VAR | GVF_LOCAL_ONLY);
+  DeleteVar ((STRPTR) name, LV_VAR | GVF_GLOBAL_ONLY);
+#else
   while (_findenv_r (reent_ptr, name, &offset))	/* if set multiple times */
     { 
 	  P = &(*p_environ)[offset];
@@ -153,6 +190,7 @@ _unsetenv_r (struct _reent *reent_ptr,
         if (!(*P = *(P + 1)))
           break;
     }
+#endif
 
   ENV_UNLOCK;
   return 0;
