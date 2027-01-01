@@ -654,7 +654,15 @@ check_PROGRAMS =
 @HAVE_LIBC_SYS_MMIXWARE_DIR_TRUE@	libc/sys/mmixware/sbrk.c libc/sys/mmixware/stat.c libc/sys/mmixware/time.c libc/sys/mmixware/unlink.c libc/sys/mmixware/utime.c libc/sys/mmixware/wait.c libc/sys/mmixware/write.c \
 @HAVE_LIBC_SYS_MMIXWARE_DIR_TRUE@	libc/sys/mmixware/times.c libc/sys/mmixware/gettime.c libc/sys/mmixware/setjmp.S
 
-@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@am__append_59 = libc/sys/morphos/files.c libc/sys/morphos/memory.c libc/sys/morphos/lock.c libc/sys/morphos/system.c libc/sys/amigaos/dirent.c
+@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@am__append_59 =  \
+@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/morphos/files.c \
+@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/morphos/memory.c \
+@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/morphos/lock.c \
+@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/morphos/system.c \
+@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/morphos/getentropy.c \
+@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/amigaos/dirent.c \
+@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/amigaos/environ.c \
+@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/posix/scandir.c
 @HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@am__append_60 = crt0i.o lcrt0i.o scrt0i.o
 @HAVE_LIBC_SYS_NETWARE_DIR_TRUE@am__append_61 = \
 @HAVE_LIBC_SYS_NETWARE_DIR_TRUE@	libc/sys/netware/getpid.c \
@@ -1902,7 +1910,10 @@ am__objects_52 = libc/ssp/libc_a-chk_fail.$(OBJEXT) \
 @HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/morphos/libc_a-memory.$(OBJEXT) \
 @HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/morphos/libc_a-lock.$(OBJEXT) \
 @HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/morphos/libc_a-system.$(OBJEXT) \
-@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/amigaos/libc_a-dirent.$(OBJEXT)
+@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/morphos/libc_a-getentropy.$(OBJEXT) \
+@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/amigaos/libc_a-dirent.$(OBJEXT) \
+@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/sys/amigaos/libc_a-environ.$(OBJEXT) \
+@HAVE_LIBC_SYS_MORPHOS_DIR_TRUE@	libc/posix/libc_a-scandir.$(OBJEXT)
 @HAVE_LIBC_SYS_NETWARE_DIR_TRUE@am__objects_67 = libc/sys/netware/libc_a-getpid.$(OBJEXT) \
 @HAVE_LIBC_SYS_NETWARE_DIR_TRUE@	libc/sys/netware/libc_a-link.$(OBJEXT)
 @HAVE_LIBC_SYS_OR1K_DIR_TRUE@am__objects_68 = libc/sys/or1k/libc_a-getreent.$(OBJEXT) \
@@ -8212,6 +8223,9 @@ libc/sys/morphos/libc_a-lock.$(OBJEXT):  \
 	libc/sys/morphos/$(am__dirstamp) \
 	libc/sys/morphos/$(DEPDIR)/$(am__dirstamp)
 libc/sys/morphos/libc_a-system.$(OBJEXT):  \
+	libc/sys/morphos/$(am__dirstamp) \
+	libc/sys/morphos/$(DEPDIR)/$(am__dirstamp)
+libc/sys/morphos/libc_a-getentropy.$(OBJEXT):  \
 	libc/sys/morphos/$(am__dirstamp) \
 	libc/sys/morphos/$(DEPDIR)/$(am__dirstamp)
 libc/sys/netware/$(am__dirstamp):
@@ -15147,6 +15161,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/mmixware/$(DEPDIR)/libc_a-wait.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/mmixware/$(DEPDIR)/libc_a-write.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/morphos/$(DEPDIR)/libc_a-files.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/sys/morphos/$(DEPDIR)/libc_a-getentropy.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/morphos/$(DEPDIR)/libc_a-lock.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/morphos/$(DEPDIR)/libc_a-memory.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/morphos/$(DEPDIR)/libc_a-system.Po@am__quote@
@@ -34161,6 +34176,20 @@ libc/sys/morphos/libc_a-system.obj: libc/sys/morphos/system.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/morphos/system.c' object='libc/sys/morphos/libc_a-system.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/morphos/libc_a-system.obj `if test -f 'libc/sys/morphos/system.c'; then $(CYGPATH_W) 'libc/sys/morphos/system.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/morphos/system.c'; fi`
+
+libc/sys/morphos/libc_a-getentropy.o: libc/sys/morphos/getentropy.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/morphos/libc_a-getentropy.o -MD -MP -MF libc/sys/morphos/$(DEPDIR)/libc_a-getentropy.Tpo -c -o libc/sys/morphos/libc_a-getentropy.o `test -f 'libc/sys/morphos/getentropy.c' || echo '$(srcdir)/'`libc/sys/morphos/getentropy.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/morphos/$(DEPDIR)/libc_a-getentropy.Tpo libc/sys/morphos/$(DEPDIR)/libc_a-getentropy.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/morphos/getentropy.c' object='libc/sys/morphos/libc_a-getentropy.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/morphos/libc_a-getentropy.o `test -f 'libc/sys/morphos/getentropy.c' || echo '$(srcdir)/'`libc/sys/morphos/getentropy.c
+
+libc/sys/morphos/libc_a-getentropy.obj: libc/sys/morphos/getentropy.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/morphos/libc_a-getentropy.obj -MD -MP -MF libc/sys/morphos/$(DEPDIR)/libc_a-getentropy.Tpo -c -o libc/sys/morphos/libc_a-getentropy.obj `if test -f 'libc/sys/morphos/getentropy.c'; then $(CYGPATH_W) 'libc/sys/morphos/getentropy.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/morphos/getentropy.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/morphos/$(DEPDIR)/libc_a-getentropy.Tpo libc/sys/morphos/$(DEPDIR)/libc_a-getentropy.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/morphos/getentropy.c' object='libc/sys/morphos/libc_a-getentropy.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/sys/morphos/libc_a-getentropy.obj `if test -f 'libc/sys/morphos/getentropy.c'; then $(CYGPATH_W) 'libc/sys/morphos/getentropy.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/morphos/getentropy.c'; fi`
 
 libc/sys/netware/libc_a-getpid.o: libc/sys/netware/getpid.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/sys/netware/libc_a-getpid.o -MD -MP -MF libc/sys/netware/$(DEPDIR)/libc_a-getpid.Tpo -c -o libc/sys/netware/libc_a-getpid.o `test -f 'libc/sys/netware/getpid.c' || echo '$(srcdir)/'`libc/sys/netware/getpid.c

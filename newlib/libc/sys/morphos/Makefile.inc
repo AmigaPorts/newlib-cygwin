@@ -1,4 +1,8 @@
-libc_a_SOURCES += %D%/files.c %D%/memory.c %D%/lock.c %D%/system.c libc/sys/amigaos/dirent.c
+libc_a_SOURCES += %D%/files.c %D%/memory.c %D%/lock.c %D%/system.c %D%/getentropy.c
+## Share the DOS implementations with m68k.  As there, environ.o
+## replaces the empty environment supplied by stdlib.
+libc_a_SOURCES += libc/sys/amigaos/dirent.c libc/sys/amigaos/environ.c
+libc_a_SOURCES += libc/posix/scandir.c
 
 ## GCC selects newlib/crt0i.o, lcrt0i.o or scrt0i.o before the C library.
 ## The executable entry must be the first code in .text.

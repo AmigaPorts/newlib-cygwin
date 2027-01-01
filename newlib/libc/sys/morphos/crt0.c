@@ -26,20 +26,37 @@ extern void __fini (void);
 extern int __morphos_memory_init (void);
 extern void __morphos_memory_fini (void);
 extern void __morphos_init_time (void);
+extern void __initenviron (void);
 extern void __morphos_init_files (void);
 extern void __morphos_close_files (void);
 
+struct Task *__morphos_main_task;
+/* Optional so single-threaded programs do not pull in libgcc's workers.  */
+extern void __gthr_morphos_worker_exit (void) __attribute__ ((weak));
 static jmp_buf return_to_dos;
 static int exit_status;
 static int argc;
 static char **argv;
-static int run (const char *, unsigned long, void *) __attribute__ ((noipa));
+static int run (const char *, unsigned long, void *, struct ExecBase *,
+                struct Process *, struct WBStartup *) __attribute__ ((noipa));
 
 /* This is the first code in .text.  Establish the data base before any
    reference to writable globals, including the SysBase used by Exec calls.  */
 int
 __start (const char *tail, unsigned long len, void *elf)
 {
+  /* Receive the launch message even if allocating resident data fails.
+     Only use locals until the new data base is ready.  */
+  struct ExecBase *SysBase;
+  __asm__ volatile ("lwz %0,4(0)" : "=r" (SysBase));
+  struct Process *process = (struct Process *) FindTask (NULL);
+  struct WBStartup *wb = NULL;
+  int result = RETURN_FAIL;
+  if (!process->pr_CLI)
+    {
+      WaitPort (&process->pr_MsgPort);
+      wb = (struct WBStartup *) GetMsg (&process->pr_MsgPort);
+    }
 #ifdef MORPHOS_BASEREL
   uintptr_t saved, base;
   __asm__ volatile ("mr %0,13\n\t"
@@ -49,8 +66,6 @@ __start (const char *tail, unsigned long len, void *elf)
 #ifdef MORPHOS_RESIDENT
   /* The resident program's data section is a template.  The linker
      provides the offsets of pointers within it that need rebasing.  */
-  struct ExecBase *SysBase;
-  __asm__ volatile ("lwz %0,4(0)" : "=r" (SysBase));
   uintptr_t data_size, bss_size;
   const uint32_t *relocs;
   __asm__ ("lis %0,__sdata_size@ha\n\t"
@@ -63,7 +78,7 @@ __start (const char *tail, unsigned long len, void *elf)
   uintptr_t original = base - 0x8000;
   void *allocation = AllocVec (data_size + bss_size + 15, MEMF_CLEAR);
   if (!allocation)
-    return RETURN_FAIL;
+    goto done;
   uintptr_t copy = ((uintptr_t) allocation + 15) & ~(uintptr_t) 15;
   CopyMem ((void *) original, (void *) copy, data_size);
   /* ld emits a signed count of -1 for an empty ddrelocs section.  */
@@ -77,19 +92,35 @@ __start (const char *tail, unsigned long len, void *elf)
 #endif
   __asm__ volatile ("mr 13,%0" : : "r" (base) : "memory");
 #endif
-  int result = run (tail, len, elf);
+  result = run (tail, len, elf, SysBase, process, wb);
 #ifdef MORPHOS_BASEREL
   __asm__ volatile ("mr 13,%0" : : "r" (saved) : "memory");
 #ifdef MORPHOS_RESIDENT
   FreeVec (allocation);
+done:
 #endif
 #endif
+  if (wb)
+    {
+      /* Workbench can unload the executable as soon as it gets the reply.  */
+      Forbid ();
+      ReplyMsg (&wb->sm_Message);
+    }
   return result;
 }
 
 void
 _exit (int code)
 {
+  /* A gthread worker is a separate DOS process.  Its stack can never
+     resume the startup task's call_main().  */
+  if (FindTask (NULL) != __morphos_main_task)
+    {
+      if (__gthr_morphos_worker_exit)
+        __gthr_morphos_worker_exit ();
+      Exit (code);
+      __builtin_unreachable ();
+    }
   exit_status = code;
   longjmp (return_to_dos, 1);
 }
@@ -190,18 +221,14 @@ with_stack (struct Task *task)
 }
 
 static int
-run (const char *tail, unsigned long len, void *elf)
+run (const char *tail, unsigned long len, void *elf, struct ExecBase *exec,
+     struct Process *process, struct WBStartup *wb)
 {
   int result = RETURN_FAIL;
-  __asm__ volatile ("lwz %0,4(0)" : "=r" (SysBase));
+  SysBase = exec;
   __elfobject = elf;
-  struct Process *process = (struct Process *) FindTask (NULL);
-  if (!process->pr_CLI)
-    {
-      WaitPort (&process->pr_MsgPort);
-      _WBenchMsg = (struct WBStartup *) GetMsg (&process->pr_MsgPort);
-    }
-
+  __morphos_main_task = &process->pr_Task;
+  _WBenchMsg = wb;
   DOSBase = (struct DosLibrary *) OpenLibrary ("dos.library", 50);
   if (DOSBase)
     {
@@ -214,6 +241,7 @@ run (const char *tail, unsigned long len, void *elf)
         }
       if (__morphos_memory_init ())
         {
+          __initenviron ();
           __morphos_init_time ();
           __morphos_init_files ();
           if (arguments (tail, len))
@@ -226,13 +254,6 @@ run (const char *tail, unsigned long len, void *elf)
       if (dir)
         UnLock (CurrentDir (olddir));
       CloseLibrary ((struct Library *) DOSBase);
-    }
-
-  if (_WBenchMsg)
-    {
-      /* Workbench can unload the executable as soon as it gets the reply.  */
-      Forbid ();
-      ReplyMsg (&_WBenchMsg->sm_Message);
     }
   return result;
 }

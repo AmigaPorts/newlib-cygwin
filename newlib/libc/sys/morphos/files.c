@@ -7,6 +7,8 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <strings.h>
 #include <sys/lock.h>
 #include <sys/stat.h>
 #include <sys/syslimits.h>
@@ -25,6 +27,10 @@ struct descriptor
 };
 
 static struct descriptor files[OPEN_MAX];
+/* Keep blocking I/O off the table lock.  A position lock spans a complete
+   operation, including both calls to Seek in lseek.  */
+static struct SignalSemaphore position[OPEN_MAX];
+static struct SignalSemaphore append_lock;
 #ifdef _RETARGETABLE_LOCKING
 __LOCK_INIT (static, __morphos_fd_lock);
 #endif
@@ -79,6 +85,9 @@ __morphos_init_files (void)
   struct Process *process = (struct Process *) main_task;
   BPTR out = Output ();
 
+  InitSemaphore (&append_lock);
+  for (int i = 0; i < 3; ++i)
+    InitSemaphore (&position[i]);
   files[0] = (struct descriptor) { Input (), O_RDONLY, 0, 1 };
   files[1] = (struct descriptor) { out, O_WRONLY, 0, 1 };
   files[2] = (struct descriptor) { process->pr_CES ? process->pr_CES : out,
@@ -154,8 +163,8 @@ close (int fd)
 static BPTR
 open_file (const char *name, int flags)
 {
-  /* DOS lacks an atomic exclusive create.  Never use MODE_NEWFILE in
-     this case, even if O_TRUNC was specified.  */
+  /* MODE_NEWFILE removes an existing file and MODE_READWRITE opens it.
+     Neither can create a file exclusively, even after a failed Lock.  */
   if ((flags & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL))
     {
       BPTR lock = Lock (name, SHARED_LOCK);
@@ -165,12 +174,14 @@ open_file (const char *name, int flags)
           errno = EEXIST;
           return 0;
         }
-      if (IoErr () != ERROR_OBJECT_NOT_FOUND)
-        {
-          __morphos_dos_error ();
-          return 0;
-        }
-      flags &= ~O_TRUNC;
+      LONG error = IoErr ();
+      if (error == ERROR_OBJECT_IN_USE)
+        errno = EEXIST;
+      else if (error == ERROR_OBJECT_NOT_FOUND)
+        errno = ENOTSUP;
+      else
+        __morphos_dos_error ();
+      return 0;
     }
 
   LONG mode = !(flags & O_CREAT) ? MODE_OLDFILE
@@ -195,7 +206,8 @@ open (const char *name, int flags, ...)
   if ((flags & O_ACCMODE) == O_ACCMODE
       || ((flags & O_TRUNC) && (flags & O_ACCMODE) == O_RDONLY))
     return fail (EINVAL);
-  if (flags & ~(O_ACCMODE | O_CREAT | O_TRUNC | O_APPEND | O_EXCL | O_CLOEXEC))
+  if (flags & ~(O_ACCMODE | O_CREAT | O_TRUNC | O_APPEND | O_EXCL
+                | O_CLOEXEC | O_NOCTTY | O_SYNC))
     return fail (ENOTSUP);
 
   /* Reserve the slot before truncating a file.  */
@@ -211,6 +223,8 @@ open (const char *name, int flags, ...)
     return fail (EMFILE);
 
   BPTR handle = open_file (name, flags);
+  if (handle)
+    InitSemaphore (&position[fd]);
   __lock_acquire (__morphos_fd_lock);
   files[fd] = (struct descriptor) {
     handle, flags & (O_ACCMODE | O_APPEND | O_CLOEXEC), 0, 0
@@ -245,6 +259,9 @@ fcntl (int fd, int command, ...)
       int mask = command == F_SETFL ? O_APPEND : O_CLOEXEC;
       if (command == F_SETFD)
         arg = arg & FD_CLOEXEC ? O_CLOEXEC : 0;
+      else
+        /* freopen (NULL, mode, stream) passes the original open flags.  */
+        arg &= ~(O_CREAT | O_EXCL | O_TRUNC | O_NOCTTY | O_SYNC | O_CLOEXEC);
       if (arg & ~(O_ACCMODE | mask))
         result = fail (ENOTSUP);
       else
@@ -272,11 +289,38 @@ read (int fd, void *buffer, size_t count)
     n = fail (EBADF);
   else
     {
+      ObtainSemaphore (&position[fd]);
       n = Read (handle, buffer, count > LONG_MAX ? LONG_MAX : count);
       if (n < 0)
         __morphos_dos_error ();
+      ReleaseSemaphore (&position[fd]);
     }
   put_handle (fd);
+  return n;
+}
+
+/* DOS has no append mode.  Serialize appends across handles in this
+   process, but never hold the append lock while writing to a pipe.  */
+static LONG
+write_file (BPTR handle, const void *buffer, LONG count, int append)
+{
+  if (append)
+    {
+      ObtainSemaphore (&append_lock);
+      if (Seek (handle, 0, OFFSET_END) == -1)
+        {
+          LONG error = IoErr ();
+          ReleaseSemaphore (&append_lock);
+          if (error != ERROR_ACTION_NOT_KNOWN && error != ERROR_NOT_IMPLEMENTED)
+            return __morphos_dos_error ();
+          append = 0;
+        }
+    }
+  LONG n = Write (handle, (APTR) buffer, count);
+  if (n < 0)
+    __morphos_dos_error ();
+  if (append)
+    ReleaseSemaphore (&append_lock);
   return n;
 }
 
@@ -290,13 +334,12 @@ write (int fd, const void *buffer, size_t count)
   LONG n;
   if ((flags & O_ACCMODE) == O_RDONLY)
     n = fail (EBADF);
-  else if ((flags & O_APPEND) && Seek (handle, 0, OFFSET_END) == -1)
-    n = __morphos_dos_error ();
   else
     {
-      n = Write (handle, (APTR) buffer, count > LONG_MAX ? LONG_MAX : count);
-      if (n < 0)
-        __morphos_dos_error ();
+      ObtainSemaphore (&position[fd]);
+      n = write_file (handle, buffer, count > LONG_MAX ? LONG_MAX : count,
+                      flags & O_APPEND);
+      ReleaseSemaphore (&position[fd]);
     }
   put_handle (fd);
   return n;
@@ -310,6 +353,7 @@ lseek (int fd, off_t offset, int whence)
   BPTR handle = get_handle (fd, NULL);
   if (!handle)
     return -1;
+  ObtainSemaphore (&position[fd]);
   /* DOS Seek returns the old position.  */
   SetIoErr (0);
   LONG pos = Seek (handle, offset, whence - SEEK_CUR);
@@ -319,6 +363,7 @@ lseek (int fd, off_t offset, int whence)
     pos = fail (ESPIPE);
   else if (pos == -1)
     __morphos_dos_error ();
+  ReleaseSemaphore (&position[fd]);
   put_handle (fd);
   return pos;
 }
@@ -409,19 +454,133 @@ access (const char *path, int mode)
   return (mode & ~(st.st_mode >> 6)) ? fail (EACCES) : 0;
 }
 
+/* DOS Lock follows soft links.  Inspect the directory entry itself so a
+   dangling link or a link to a directory can be unlinked, but not rmdir'd.  */
+static int
+entry_is_directory (const char *name)
+{
+  const char *leaf = FilePart (name);
+  char parent[PATH_MAX];
+  size_t len = PathPart (name) - name;
+  if (!*leaf)
+    return fail (EBUSY);
+  if (len >= sizeof (parent))
+    return fail (ENAMETOOLONG);
+  memcpy (parent, name, len);
+  parent[len] = '\0';
+
+  BPTR dir = Lock (parent, SHARED_LOCK);
+  if (!dir)
+    return __morphos_dos_error ();
+  struct FileInfoBlock fib __attribute__ ((aligned (4)));
+  int result;
+  if (!Examine (dir, &fib))
+    result = __morphos_dos_error ();
+  else if (fib.fib_DirEntryType < 0)
+    result = fail (ENOTDIR);
+  else
+    {
+      while (ExNext (dir, &fib))
+        if (strcasecmp ((const char *) fib.fib_FileName, leaf) == 0)
+          {
+            result = fib.fib_DirEntryType >= 0
+                     && fib.fib_DirEntryType != ST_SOFTLINK;
+            goto out;
+          }
+      result = IoErr () == ERROR_NO_MORE_ENTRIES ? fail (ENOENT)
+                                                 : __morphos_dos_error ();
+    }
+out:
+  UnLock (dir);
+  return result;
+}
+
+/* Return 0 for the same object, 1 if replacement is allowed, -1 on error.  */
+static int
+can_replace (BPTR source, BPTR target)
+{
+  LONG same = SameLock (source, target);
+  if (same == LOCK_SAME)
+    return 0;
+  if (same == LOCK_DIFFERENT)
+    return fail (EXDEV);
+
+  struct FileInfoBlock fib __attribute__ ((aligned (4)));
+  if (!Examine (source, &fib))
+    return __morphos_dos_error ();
+  int directory = fib.fib_DirEntryType >= 0;
+  if (!Examine (target, &fib))
+    return __morphos_dos_error ();
+  if (directory != (fib.fib_DirEntryType >= 0))
+    return fail (directory ? ENOTDIR : EISDIR);
+  if (fib.fib_Protection & FIBF_DELETE)
+    return fail (EACCES);
+  if (directory)
+    {
+      if (ExNext (target, &fib))
+        return fail (ENOTEMPTY);
+      if (IoErr () != ERROR_NO_MORE_ENTRIES)
+        return __morphos_dos_error ();
+    }
+  return 1;
+}
+
 int
 _rename (const char *from, const char *to)
 {
-  return Rename (from, to) ? 0 : __morphos_dos_error ();
+  if (Rename (from, to))
+    return 0;
+  if (IoErr () != ERROR_OBJECT_EXISTS)
+    return __morphos_dos_error ();
+
+  /* Never remove a destination to make room for a rename that may fail.
+     Check identities and types before releasing the locks for Rename.  */
+  BPTR source = Lock (from, SHARED_LOCK);
+  if (!source)
+    return __morphos_dos_error ();
+  BPTR target = Lock (to, SHARED_LOCK);
+  int replace = target ? can_replace (source, target) : __morphos_dos_error ();
+  if (target)
+    UnLock (target);
+  UnLock (source);
+  if (replace <= 0)
+    return replace;
+
+  /* DOS Rename refuses occupied names.  Move the old entry aside on the
+     same volume and restore it if the second rename fails.  This cannot
+     provide atomic replacement to other processes.  */
+  char backup[PATH_MAX];
+  size_t len = strlen (to);
+  if (len > sizeof (backup) - sizeof (".~0"))
+    return fail (ENAMETOOLONG);
+  memcpy (backup, to, len);
+  memcpy (backup + len, ".~0", sizeof (".~0"));
+  while (!Rename (to, backup))
+    {
+      if (IoErr () != ERROR_OBJECT_EXISTS || backup[len + 2] == '9')
+        return __morphos_dos_error ();
+      ++backup[len + 2];
+    }
+  if (!Rename (from, to))
+    {
+      __morphos_dos_error ();
+      /* On a second failure leave the original intact under its backup
+         name.  Never delete a file another process has just created.  */
+      return Rename (backup, to) ? -1 : fail (EIO);
+    }
+  /* Once the new file is in place a cleanup failure must not undo the
+     rename.  In that case the old entry survives under its backup name.  */
+  DeleteFile (backup);
+  return 0;
 }
 
 int
 unlink (const char *name)
 {
-  struct stat st;
-  if (stat (name, &st) < 0)
+  int directory = entry_is_directory (name);
+  if (directory < 0)
     return -1;
-  if (S_ISDIR (st.st_mode))
+  if (directory)
     return fail (EISDIR);
   return DeleteFile (name) ? 0 : __morphos_dos_error ();
 }
@@ -440,10 +599,10 @@ mkdir (const char *name, mode_t mode)
 int
 rmdir (const char *name)
 {
-  struct stat st;
-  if (stat (name, &st) < 0)
+  int directory = entry_is_directory (name);
+  if (directory < 0)
     return -1;
-  if (!S_ISDIR (st.st_mode))
+  if (!directory)
     return fail (ENOTDIR);
   return DeleteFile (name) ? 0 : __morphos_dos_error ();
 }

@@ -856,7 +856,7 @@ newlib_cflags="${newlib_cflags} -DCLOCK_PROVIDED -DMALLOC_PROVIDED -DEXIT_PROVID
 	newlib_cflags="${newlib_cflags} -DMISSING_SYSCALL_NAMES -DMALLOC_PROVIDED -DHAVE_RENAME -DHAVE_BLKSIZE"
 	case "${sys_dir}" in
 	  morphos)
-	    newlib_cflags="${newlib_cflags} -mclib=newlib -DHAVE_FCNTL -DHAVE_OPENDIR -DNO_EXEC"
+	    newlib_cflags="${newlib_cflags} -mclib=newlib -DHAVE_FCNTL -DHAVE_MKDIR -DNO_EXEC"
 	    ;;
 	  warpos)
 	    newlib_cflags="${newlib_cflags} -mrelocatable"

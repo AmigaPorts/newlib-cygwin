@@ -10,6 +10,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <dos/dosextens.h>
+#include <exec/system.h>
 #include <devices/timer.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
@@ -20,7 +21,9 @@
 /* dos.library keeps timer.device open for the life of the program.  */
 #define TimerBase (DOSBase->dl_TimeReq->tr_node.io_Device)
 long __gmtoffset;
-static clock_t started;
+static uint64_t started;
+static ULONG frequency;
+extern struct Task *__morphos_main_task;
 
 extern int __morphos_dos_error (void);
 
@@ -42,7 +45,13 @@ uptime (void)
 void
 __morphos_init_time (void)
 {
-  started = uptime ();
+  /* A shell command can run on a task that predates the program.  */
+  if (NewGetTaskAttrsA (NULL, &started, sizeof (started),
+                        TASKINFOTYPE_CPUTIME, NULL) != sizeof (started)
+      || NewGetSystemAttrsA (&frequency, sizeof (frequency),
+                             SYSTEMINFOTYPE_TBCLOCKFREQUENCY, NULL)
+         != sizeof (frequency))
+    frequency = 0;
   struct Library *LocaleBase = OpenLibrary ("locale.library", 38);
   if (LocaleBase)
     {
@@ -116,10 +125,24 @@ clock_gettime (clockid_t id, struct timespec *ts)
 clock_t
 times (struct tms *buf)
 {
-  clock_t now = uptime ();
+  uint64_t ticks;
+  if (!frequency || NewGetTaskAttrsA (NULL, &ticks, sizeof (ticks),
+                                      TASKINFOTYPE_CPUTIME, NULL) != sizeof (ticks))
+    {
+      errno = ENOSYS;
+      return (clock_t) -1;
+    }
+  /* Workers have their own DOS tasks.  Only the startup task needs its
+     pre-launch CPU time subtracted.  Split before scaling to avoid overflow. */
+  if (FindTask (NULL) == __morphos_main_task)
+    ticks -= started;
   if (buf)
-    *buf = (struct tms) {now - started, 0, 0, 0};
-  return now;
+    {
+      clock_t cpu = (ticks / frequency) * CLOCKS_PER_SEC
+                    + (ticks % frequency) * CLOCKS_PER_SEC / frequency;
+      *buf = (struct tms) {cpu, 0, 0, 0};
+    }
+  return uptime ();
 }
 
 int
@@ -179,6 +202,16 @@ kill (pid_t pid, int sig)
     }
   if (!sig)
     return 0;
+  if (sig < 0 || sig >= NSIG)
+    {
+      errno = EINVAL;
+      return -1;
+    }
+  /* raise() calls back here for SIG_DFL.  Delegate only when it has
+     a handler to dispatch or the disposition is SIG_IGN.  */
+  if (sig != SIGKILL && _REENT_SIG_FUNC (_REENT)
+      && _REENT_SIG_FUNC (_REENT)[sig] != SIG_DFL)
+    return raise (sig);
   if (sig == SIGABRT || sig == SIGINT || sig == SIGTERM || sig == SIGKILL)
     _exit (RETURN_FAIL);
   errno = ENOSYS;
