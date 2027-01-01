@@ -16,37 +16,29 @@
 #include <sys/times.h>
 #include <sys/timeb.h>
 
-struct timeval;
-
-int _gettimeofday (struct timeval  *ptimeval, void *ptimezone)
+/* GetSysTimePPC can count from the time the PowerPC was started.
+   Only DateStamp supplies the calendar date, relative to 1 January 1978.  */
+int _gettimeofday (struct timeval *ptimeval, void *ptimezone)
 {
   if (ptimeval) {
     struct DateStamp t;
-    DateStamp(&t); /* Get timestamp */
-    ptimeval->tv_sec=((t.ds_Days+2922)*1440+t.ds_Minute)*60+
-               t.ds_Tick/TICKS_PER_SECOND;
-    ptimeval->tv_usec=(t.ds_Tick%TICKS_PER_SECOND)*1000000/TICKS_PER_SECOND;
+    DateStamp(&t);
+    ptimeval->tv_sec = ((t.ds_Days + 2922UL) * 1440 + t.ds_Minute) * 60
+                       + t.ds_Tick / TICKS_PER_SECOND;
+    ptimeval->tv_usec = (t.ds_Tick % TICKS_PER_SECOND) * 1000000 / TICKS_PER_SECOND;
   }
-    /* since AmigaOS doesn't support timezones, we always return
-     * GMT...
-     */
   return 0;
 }
 
 int ftime(struct timeb *tbp)
 {
   struct timeval tv;
-  struct timezone tz;
 
-  gettimeofday(&tv, &tz);
-
-  tbp->time	= tv.tv_sec;
-  tbp->millitm	= tv.tv_usec / 1000;
-
-  tbp->timezone	= tz.tz_minuteswest;
-  tbp->dstflag	= tz.tz_dsttime;
-
-    /* Could have just made it 0 as it is currently not supported */
-
+  gettimeofday(&tv, NULL);
+  tbp->time = tv.tv_sec;
+  tbp->millitm = tv.tv_usec / 1000;
+  /* WarpOS does not supply timezone information.  */
+  tbp->timezone = 0;
+  tbp->dstflag = 0;
   return 0;
 }
