@@ -25,5 +25,5 @@ libglosswos_a_SOURCES = \
 	%D%/sendmsg.c %D%/sendto.c %D%/setsockopt.c %D%/shutdown.c %D%/sigprocmask.c \
 	%D%/sleep.c %D%/socket.c %D%/socket2fd.c %D%/socketselect.c %D%/sockstat.c \
 	%D%/stat.c %D%/symlink.c %D%/times.c %D%/truncate.c %D%/unlink.c \
-	%D%/usleep.c %D%/utime.c %D%/wait.c %D%/write.c %D%/bsdsocket.h %D%/fdflags.h \
-	%D%/prot.h %D%/sockstat.h %D%/warning.h
+	%D%/usleep.c %D%/utime.c %D%/wait.c %D%/write.c %D%/amigapath.h \
+	%D%/bsdsocket.h %D%/fdflags.h %D%/prot.h %D%/sockstat.h %D%/warning.h

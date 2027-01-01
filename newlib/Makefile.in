@@ -5104,8 +5104,8 @@ libc_ssp_ELIX_SOURCES = libc/ssp/chk_fail.c libc/ssp/stack_protector.c \
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/sendmsg.c libc/sys/warpos/sendto.c libc/sys/warpos/setsockopt.c libc/sys/warpos/shutdown.c libc/sys/warpos/sigprocmask.c \
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/sleep.c libc/sys/warpos/socket.c libc/sys/warpos/socket2fd.c libc/sys/warpos/socketselect.c libc/sys/warpos/sockstat.c \
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/stat.c libc/sys/warpos/symlink.c libc/sys/warpos/times.c libc/sys/warpos/truncate.c libc/sys/warpos/unlink.c \
-@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/usleep.c libc/sys/warpos/utime.c libc/sys/warpos/wait.c libc/sys/warpos/write.c libc/sys/warpos/bsdsocket.h libc/sys/warpos/fdflags.h \
-@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/prot.h libc/sys/warpos/sockstat.h libc/sys/warpos/warning.h
+@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/usleep.c libc/sys/warpos/utime.c libc/sys/warpos/wait.c libc/sys/warpos/write.c libc/sys/warpos/amigapath.h \
+@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/bsdsocket.h libc/sys/warpos/fdflags.h libc/sys/warpos/prot.h libc/sys/warpos/sockstat.h libc/sys/warpos/warning.h
 
 @HAVE_LIBC_MACHINE_CRIS_TRUE@libc_machine_cris_libic_a_SOURCES = 
 @HAVE_LIBC_MACHINE_CRIS_TRUE@libc_machine_cris_libic_a_LIBADD = \
