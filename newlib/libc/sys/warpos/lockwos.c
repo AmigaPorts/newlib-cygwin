@@ -50,6 +50,8 @@ struct __lock __lock___env_recursive_mutex;
 struct __lock __lock___tz_mutex;
 struct __lock __lock___dd_hash_mutex;
 struct __lock __lock___arc4random_mutex;
+/* Not one of newlib's: for the table of file numbers, see fdflags.h.  */
+static struct __lock __fd_mutex;
 
 static struct __lock *const __lock_statics[] = {
   &__lock___sinit_recursive_mutex,
@@ -60,7 +62,8 @@ static struct __lock *const __lock_statics[] = {
   &__lock___env_recursive_mutex,
   &__lock___tz_mutex,
   &__lock___dd_hash_mutex,
-  &__lock___arc4random_mutex
+  &__lock___arc4random_mutex,
+  &__fd_mutex
 };
 
 #define LOCK_STATICS (sizeof __lock_statics / sizeof __lock_statics[0])
@@ -136,6 +139,16 @@ void __retarget_lock_release_recursive (_LOCK_T lock)
     ReleaseSemaphorePPC(&lock->sem);
 }
 
+void __fd_lock (void)
+{
+  ObtainSemaphorePPC(&__fd_mutex.sem);
+}
+
+void __fd_unlock (void)
+{
+  ReleaseSemaphorePPC(&__fd_mutex.sem);
+}
+
 /* The static locks must exist before anything acquires one.  The .init list
    runs ascending by priority - startupwos.c:256 passes flag -1, so :175
    inverts the key for the descending walk at :167-192 - and __initmalloc
@@ -163,5 +176,15 @@ void __exit_locks (void)
   __attribute__((section(".init"), used)) = { (void *) __init_locks, (void *) 100 };
   static void *const __hunkctor_fini_locks[2]
   __attribute__((section(".fini"), used)) = { (void *) __exit_locks, (void *) 100 };
+
+#else
+
+void __fd_lock (void)
+{
+}
+
+void __fd_unlock (void)
+{
+}
 
 #endif /* _RETARGETABLE_LOCKING */
