@@ -54,11 +54,9 @@ static int __take_fh(BPTR r, int flags) {
 		Permit();
 
 		int n = old + old + 8;
-		BPTR *fhs = (BPTR *)calloc(n, sizeof(BPTR));
-		unsigned char *append = (unsigned char *)calloc(n, 1);
-		if (!fhs || !append) {
-			free(fhs);
-			free(append);
+		/* __fh and, behind it, __fhappend.  */
+		BPTR *fhs = (BPTR *)calloc(n, sizeof(BPTR) + 1);
+		if (!fhs) {
 			errno = ENOMEM;
 			return -1;
 		}
@@ -66,18 +64,17 @@ static int __take_fh(BPTR r, int flags) {
 		Forbid();
 		if (__maxfh == old) {
 			/* The old tables stay: another task may be reading in them.  */
+			unsigned char *append = (unsigned char *)(fhs + n);
 			memcpy(fhs, __fh, old * sizeof(BPTR));
 			memcpy(append, __fhappend, old);
 			__fh = fhs;
 			__fhappend = append;
 			__maxfh = n;
 			fhs = 0;
-			append = 0;
 		}
 		Permit();
 		/* Another task made the table larger first.  */
 		free(fhs);
-		free(append);
 	}
 }
 
