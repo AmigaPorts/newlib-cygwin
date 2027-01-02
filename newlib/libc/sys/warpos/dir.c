@@ -23,7 +23,9 @@
 #include <sys/types.h>
 #include <sys/dirent.h>
 
-extern char *__amigapath(const char *path);
+#include "fdflags.h"
+
+#include "amigapath.h"
 
 struct _dirdesc {
   struct MinNode node;
@@ -32,7 +34,7 @@ struct _dirdesc {
   BPTR lock;
 };
 
-static struct MinList dirlist;
+static struct MinList dirlist;	/* changes under __fd_lock() */
 
 
 void _INIT_5_dirlist(void)
@@ -59,18 +61,17 @@ DIR *opendir(const char *filename)
   DIR *d;
   STRPTR convname = (STRPTR)__amigapath(filename);
 
-  /* Same shape as chown.c: unchecked this reached Lock() as NULL, and the
-     failing Lock then set errno = ENOENT at the else below, replacing the
-     ENOMEM __amigapath() had set.  Guarding here also avoids the malloc. */
   if (convname == NULL)
-    return NULL;		/* ENOMEM is already set */
+    return NULL;		/* __amigapath() has set errno */
 
   if (d = malloc(sizeof(DIR))) {
     if (d->lock = Lock(convname, ACCESS_READ)) {
       if (Examine(d->lock,&(d->fib))) {
         if (d->fib.fib_DirEntryType>=0 &&
             d->fib.fib_DirEntryType!=ST_SOFTLINK) {
+          __fd_lock();
           AddTailPPC((struct List *)&dirlist,(struct Node *)&d->node);
+          __fd_unlock();
           errno = 0;
           return d;
         }
@@ -95,7 +96,9 @@ DIR *opendir(const char *filename)
 int closedir(DIR *d)
 {
   if (d) {
+    __fd_lock();
     RemovePPC((struct Node *)&d->node);
+    __fd_unlock();
     UnLock(d->lock);
     free(d);
   }

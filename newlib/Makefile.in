@@ -2971,6 +2971,7 @@ libglosswos_a_LIBADD =
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/libglosswos_a-recvfrom.$(OBJEXT) \
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/libglosswos_a-recvmsg.$(OBJEXT) \
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/libglosswos_a-rename.$(OBJEXT) \
+@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/libglosswos_a-samefile.$(OBJEXT) \
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/libglosswos_a-scandir.$(OBJEXT) \
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/libglosswos_a-select.$(OBJEXT) \
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/libglosswos_a-send.$(OBJEXT) \
@@ -5100,12 +5101,13 @@ libc_ssp_ELIX_SOURCES = libc/ssp/chk_fail.c libc/ssp/stack_protector.c \
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/malloc.c libc/sys/warpos/mallocglue.c libc/sys/warpos/mkdir.c libc/sys/warpos/nanosleep.c libc/sys/warpos/open.c \
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/pathconf.c libc/sys/warpos/pclose.c libc/sys/warpos/popen.c libc/sys/warpos/progname.c libc/sys/warpos/prot.c libc/sys/warpos/read.c \
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/readlink.c libc/sys/warpos/realloc.c libc/sys/warpos/realpath.c libc/sys/warpos/recv.c libc/sys/warpos/recvfrom.c \
-@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/recvmsg.c libc/sys/warpos/rename.c libc/sys/warpos/scandir.c libc/sys/warpos/select.c libc/sys/warpos/send.c \
-@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/sendmsg.c libc/sys/warpos/sendto.c libc/sys/warpos/setsockopt.c libc/sys/warpos/shutdown.c libc/sys/warpos/sigprocmask.c \
+@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/recvmsg.c libc/sys/warpos/rename.c libc/sys/warpos/samefile.c libc/sys/warpos/scandir.c libc/sys/warpos/select.c \
+@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/send.c libc/sys/warpos/sendmsg.c libc/sys/warpos/sendto.c libc/sys/warpos/setsockopt.c libc/sys/warpos/shutdown.c \
+@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/sigprocmask.c \
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/sleep.c libc/sys/warpos/socket.c libc/sys/warpos/socket2fd.c libc/sys/warpos/socketselect.c libc/sys/warpos/sockstat.c \
 @HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/stat.c libc/sys/warpos/symlink.c libc/sys/warpos/times.c libc/sys/warpos/truncate.c libc/sys/warpos/unlink.c \
-@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/usleep.c libc/sys/warpos/utime.c libc/sys/warpos/wait.c libc/sys/warpos/write.c libc/sys/warpos/bsdsocket.h libc/sys/warpos/fdflags.h \
-@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/prot.h libc/sys/warpos/sockstat.h libc/sys/warpos/warning.h
+@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/usleep.c libc/sys/warpos/utime.c libc/sys/warpos/wait.c libc/sys/warpos/write.c libc/sys/warpos/amigapath.h \
+@HAVE_LIBC_SYS_WARPOS_DIR_TRUE@	libc/sys/warpos/bsdsocket.h libc/sys/warpos/fdflags.h libc/sys/warpos/prot.h libc/sys/warpos/sockstat.h libc/sys/warpos/warning.h
 
 @HAVE_LIBC_MACHINE_CRIS_TRUE@libc_machine_cris_libic_a_SOURCES = 
 @HAVE_LIBC_MACHINE_CRIS_TRUE@libc_machine_cris_libic_a_LIBADD = \
@@ -10862,6 +10864,9 @@ libc/sys/warpos/libglosswos_a-recvmsg.$(OBJEXT):  \
 libc/sys/warpos/libglosswos_a-rename.$(OBJEXT):  \
 	libc/sys/warpos/$(am__dirstamp) \
 	libc/sys/warpos/$(DEPDIR)/$(am__dirstamp)
+libc/sys/warpos/libglosswos_a-samefile.$(OBJEXT):  \
+	libc/sys/warpos/$(am__dirstamp) \
+	libc/sys/warpos/$(DEPDIR)/$(am__dirstamp)
 libc/sys/warpos/libglosswos_a-scandir.$(OBJEXT):  \
 	libc/sys/warpos/$(am__dirstamp) \
 	libc/sys/warpos/$(DEPDIR)/$(am__dirstamp)
@@ -15373,6 +15378,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/warpos/$(DEPDIR)/libglosswos_a-recvfrom.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/warpos/$(DEPDIR)/libglosswos_a-recvmsg.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/warpos/$(DEPDIR)/libglosswos_a-rename.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/sys/warpos/$(DEPDIR)/libglosswos_a-samefile.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/warpos/$(DEPDIR)/libglosswos_a-scandir.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/warpos/$(DEPDIR)/libglosswos_a-select.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/sys/warpos/$(DEPDIR)/libglosswos_a-send.Po@am__quote@
@@ -40297,6 +40303,20 @@ libc/sys/warpos/libglosswos_a-rename.obj: libc/sys/warpos/rename.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/warpos/rename.c' object='libc/sys/warpos/libglosswos_a-rename.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libglosswos_a_CFLAGS) $(CFLAGS) -c -o libc/sys/warpos/libglosswos_a-rename.obj `if test -f 'libc/sys/warpos/rename.c'; then $(CYGPATH_W) 'libc/sys/warpos/rename.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/warpos/rename.c'; fi`
+
+libc/sys/warpos/libglosswos_a-samefile.o: libc/sys/warpos/samefile.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libglosswos_a_CFLAGS) $(CFLAGS) -MT libc/sys/warpos/libglosswos_a-samefile.o -MD -MP -MF libc/sys/warpos/$(DEPDIR)/libglosswos_a-samefile.Tpo -c -o libc/sys/warpos/libglosswos_a-samefile.o `test -f 'libc/sys/warpos/samefile.c' || echo '$(srcdir)/'`libc/sys/warpos/samefile.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/warpos/$(DEPDIR)/libglosswos_a-samefile.Tpo libc/sys/warpos/$(DEPDIR)/libglosswos_a-samefile.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/warpos/samefile.c' object='libc/sys/warpos/libglosswos_a-samefile.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libglosswos_a_CFLAGS) $(CFLAGS) -c -o libc/sys/warpos/libglosswos_a-samefile.o `test -f 'libc/sys/warpos/samefile.c' || echo '$(srcdir)/'`libc/sys/warpos/samefile.c
+
+libc/sys/warpos/libglosswos_a-samefile.obj: libc/sys/warpos/samefile.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libglosswos_a_CFLAGS) $(CFLAGS) -MT libc/sys/warpos/libglosswos_a-samefile.obj -MD -MP -MF libc/sys/warpos/$(DEPDIR)/libglosswos_a-samefile.Tpo -c -o libc/sys/warpos/libglosswos_a-samefile.obj `if test -f 'libc/sys/warpos/samefile.c'; then $(CYGPATH_W) 'libc/sys/warpos/samefile.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/warpos/samefile.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/sys/warpos/$(DEPDIR)/libglosswos_a-samefile.Tpo libc/sys/warpos/$(DEPDIR)/libglosswos_a-samefile.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/sys/warpos/samefile.c' object='libc/sys/warpos/libglosswos_a-samefile.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libglosswos_a_CFLAGS) $(CFLAGS) -c -o libc/sys/warpos/libglosswos_a-samefile.obj `if test -f 'libc/sys/warpos/samefile.c'; then $(CYGPATH_W) 'libc/sys/warpos/samefile.c'; else $(CYGPATH_W) '$(srcdir)/libc/sys/warpos/samefile.c'; fi`
 
 libc/sys/warpos/libglosswos_a-scandir.o: libc/sys/warpos/scandir.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libglosswos_a_CFLAGS) $(CFLAGS) -MT libc/sys/warpos/libglosswos_a-scandir.o -MD -MP -MF libc/sys/warpos/$(DEPDIR)/libglosswos_a-scandir.Tpo -c -o libc/sys/warpos/libglosswos_a-scandir.o `test -f 'libc/sys/warpos/scandir.c' || echo '$(srcdir)/'`libc/sys/warpos/scandir.c

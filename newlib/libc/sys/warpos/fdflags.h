@@ -16,6 +16,26 @@ void __sfp_lock_acquire(void);
 void __sfp_lock_release(void);
 #endif
 
+extern int *__fp;
+extern int __maxfd;
+
+/* Finding a free number in __fp and taking it must be one step, so the table,
+   __maxfd and _nestcnt change under this lock.  fclose and freopen get here
+   with stdio's locks held: take no other lock and make no DOS or socket call
+   under it.  */
+void __fd_lock (void);
+void __fd_unlock (void);
+
+/* For chmod() and the close() of a new file, FDFL_MODESET: chmod() uses the
+   handle, and both set the mode.  DOS calls are fine under this one.  Take it
+   before __fd_lock(), never after it.  */
+void __new_file_lock (void);
+void __new_file_unlock (void);
+
+int __take_fd (FILE *fp, int from);
+int __dup_fd (int fd, int from);
+int __close_fd (int file, int from, FILE *next);
+
 /* A raw descriptor uses a reserved FILE without stdio callbacks.  Release
    it as fopen does on failure, without calling a stale close callback.  */
 static inline void release_raw_file(FILE *fp)
@@ -37,5 +57,6 @@ static inline void release_raw_file(FILE *fp)
 #define FDFL_MODESET          (1<<4)  /* try to set mode on close() */
 #define FDFL_FLOCKED          (1<<5)  /* locked by flock() */
 #define FDFL_DELETE           (1<<6)  /* tmpfile(): delete on close() */
+#define FDFL_OPENING          (1<<7)  /* has its number, but no handle yet */
 
 #endif
