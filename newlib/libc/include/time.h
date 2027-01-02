@@ -158,6 +158,15 @@ extern __IMPORT char *_tzname[2];
 #include <cygwin/time.h>
 #endif /*__CYGWIN__*/
 
+#ifdef __MORPHOS__
+/* The ABox provides clocks and delays, but no POSIX interval timers.  */
+__BEGIN_DECLS
+int clock_gettime (clockid_t, struct timespec *);
+int clock_getres (clockid_t, struct timespec *);
+int nanosleep (const struct timespec *, struct timespec *);
+__END_DECLS
+#endif
+
 #if defined(_POSIX_TIMERS)
 
 #include <signal.h>
@@ -269,7 +278,7 @@ extern "C" {
 
 #endif
 
-#if defined(_POSIX_MONOTONIC_CLOCK)
+#if defined(_POSIX_MONOTONIC_CLOCK) || defined(__MORPHOS__)
 
 /*  The identifier for the system-wide monotonic clock, which is defined
  *  as a clock whose value cannot be set via clock_settime() and which

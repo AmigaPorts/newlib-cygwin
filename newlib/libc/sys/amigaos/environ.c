@@ -1,4 +1,4 @@
-/* environ for m68k-amigaos: it starts as a copy of the process's local
+/* environ for AmigaOS and MorphOS: it starts as a copy of the process's local
    variables, those of the shell or the ones a parent passed to System().
    This object replaces stdlib's environ.o, so any program that uses the
    environment gets it.
@@ -20,10 +20,12 @@
 #include <dos/dosextens.h>
 #include <dos/var.h>
 #include <proto/exec.h>
+#ifndef __MORPHOS__
 #include "stabs.h"
 
 /* <sys/unistd.h> declares environ as (*environ_ptr), as libnix's does.  */
 char ***environ_ptr = &environ;
+#endif
 
 static struct LocalVar *next_var(struct LocalVar *v) {
 	for (v = (struct LocalVar *) v->lv_Node.ln_Succ; v->lv_Node.ln_Succ; v = (struct LocalVar *) v->lv_Node.ln_Succ)
@@ -63,4 +65,6 @@ void __initenviron(void) {
 	environ = env;
 }
 
+#ifndef __MORPHOS__
 ADD2INIT(__initenviron, -2);
+#endif

@@ -65,7 +65,14 @@ FLAGS_TO_PASS=$(AM_MAKEFLAGS)
 
 srcroot = $(top_srcdir)/..
 tooldir = $(exec_prefix)/$(host_alias)
+if HAVE_LIBC_SYS_MORPHOS_DIR
+## MorphOS shares its sysroot with ixemul and libnix.
+toollibdir = $(tooldir)/lib$(MULTISUBDIR)/newlib
+newlib_header_dir = include-newlib
+else
 toollibdir = $(tooldir)/lib$(MULTISUBDIR)
+newlib_header_dir = sys-include
+endif
 
 # These are useful for standalone object files like crt0.o.
 AM_CFLAGS = $(AM_CFLAGS_$(subst /,_,$(@D))) $(AM_CFLAGS_$(subst /,_,$(@D)_$(<F)))
@@ -261,91 +268,91 @@ install-data-local: install-toollibLIBRARIES install-multi $(INSTALL_DATA_LOCAL)
 	rm -f $(DESTDIR)$(toollibdir)/libg.a
 	ln $(DESTDIR)$(toollibdir)/libc.a $(DESTDIR)$(toollibdir)/libg.a >/dev/null 2>/dev/null || cp $(DESTDIR)$(toollibdir)/libc.a $(DESTDIR)$(toollibdir)/libg.a
 	-if [ -z "$(MULTISUBDIR)" ]; then \
-	  $(mkinstalldirs) $(DESTDIR)$(tooldir)/sys-include; \
+	  $(mkinstalldirs) $(DESTDIR)$(tooldir)/$(newlib_header_dir); \
 	  for i in $(srcdir)/libc/include/*.h; do \
-	   $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/`basename $$i`; \
+	   $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/`basename $$i`; \
 	  done; \
-	  $(INSTALL_DATA) newlib.h $(DESTDIR)$(tooldir)/sys-include/newlib.h; \
-	  $(INSTALL_DATA) _newlib_version.h $(DESTDIR)$(tooldir)/sys-include/_newlib_version.h; \
-	  $(mkinstalldirs) $(DESTDIR)$(tooldir)/sys-include/machine; \
+	  $(INSTALL_DATA) newlib.h $(DESTDIR)$(tooldir)/$(newlib_header_dir)/newlib.h; \
+	  $(INSTALL_DATA) _newlib_version.h $(DESTDIR)$(tooldir)/$(newlib_header_dir)/_newlib_version.h; \
+	  $(mkinstalldirs) $(DESTDIR)$(tooldir)/$(newlib_header_dir)/machine; \
 	  for i in $(srcdir)/libc/include/machine/*.h; do \
-	   $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/machine/`basename $$i`; \
+	   $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/machine/`basename $$i`; \
 	  done; \
 	  if [ -n "$(shared_machine_dir)" ]; then \
 	    for i in $(srcdir)/libc/machine/$(shared_machine_dir)/machine/*.h; do \
 	      if [ -f $$i ]; then \
-	       $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/machine/`basename $$i`; \
+	       $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/machine/`basename $$i`; \
 	      else true; fi ; \
 	    done; \
 	  fi ; \
 	  for i in $(srcdir)/libc/machine/$(machine_dir)/machine/*.h; do \
 	    if [ -f $$i ]; then \
-	     $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/machine/`basename $$i`; \
+	     $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/machine/`basename $$i`; \
 	    else true; fi ; \
 	  done; \
-	  $(mkinstalldirs) $(DESTDIR)$(tooldir)/sys-include/rpc; \
+	  $(mkinstalldirs) $(DESTDIR)$(tooldir)/$(newlib_header_dir)/rpc; \
 	  for i in $(srcdir)/libc/include/rpc/*.h; do \
-	   $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/rpc/`basename $$i`; \
+	   $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/rpc/`basename $$i`; \
 	  done; \
-	  $(mkinstalldirs) $(DESTDIR)$(tooldir)/sys-include/ssp; \
+	  $(mkinstalldirs) $(DESTDIR)$(tooldir)/$(newlib_header_dir)/ssp; \
 	  for i in $(srcdir)/libc/include/ssp/*.h; do \
-	   $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/ssp/`basename $$i`; \
+	   $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/ssp/`basename $$i`; \
 	  done; \
-	  $(mkinstalldirs) $(DESTDIR)$(tooldir)/sys-include/sys; \
+	  $(mkinstalldirs) $(DESTDIR)$(tooldir)/$(newlib_header_dir)/sys; \
 	  for i in $(srcdir)/libc/include/sys/*.h; do \
-	   $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/sys/`basename $$i`; \
+	   $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/sys/`basename $$i`; \
 	  done; \
 	  if [ -n "$(shared_machine_dir)" ]; then \
 	    for i in $(srcdir)/libc/machine/$(shared_machine_dir)/sys/*.h; do \
 	      if [ -f $$i ]; then \
-	       $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/sys/`basename $$i`; \
+	       $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/sys/`basename $$i`; \
 	      else true; fi ; \
 	    done ; \
 	    for i in $(srcdir)/libc/machine/$(shared_machine_dir)/include/*.h; do \
 	      if [ -f $$i ]; then \
-	       $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/`basename $$i`; \
+	       $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/`basename $$i`; \
 	      else true; fi ; \
 	    done ; \
 	  fi ; \
 	  for i in $(srcdir)/libc/machine/$(machine_dir)/sys/*.h; do \
 	    if [ -f $$i ]; then \
-	     $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/sys/`basename $$i`; \
+	     $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/sys/`basename $$i`; \
 	    else true; fi ; \
 	  done ; \
 	  for i in $(call rwildcard,$(srcdir)/libc/machine/$(machine_dir)/include/,*.h); do \
-	    f=`echo $$i | sed s:^$(srcdir)/libc/machine/$(machine_dir)/include:sys-include:`; \
+	    f=`echo $$i | sed s:^$(srcdir)/libc/machine/$(machine_dir)/include:$(newlib_header_dir):`; \
 	    $(MKDIR_P) $(DESTDIR)$(tooldir)/`dirname $$f`; \
 	    $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/`dirname $$f`; \
 	  done ; \
 	  for i in $(srcdir)/libc/sys/$(sys_dir)/sys/*.h; do \
 	    if [ -f $$i ]; then \
-	     $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/sys/`basename $$i`; \
+	     $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/sys/`basename $$i`; \
 	    else true; fi ; \
 	  done ; \
-	  $(mkinstalldirs) $(DESTDIR)$(tooldir)/sys-include/bits; \
+	  $(mkinstalldirs) $(DESTDIR)$(tooldir)/$(newlib_header_dir)/bits; \
 	  for i in $(srcdir)/libc/sys/$(sys_dir)/bits/*.h; do \
 	    if [ -f $$i ]; then \
-	     $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/bits/`basename $$i`; \
+	     $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/bits/`basename $$i`; \
 	    else true; fi ; \
 	  done ; \
 	  for i in $(srcdir)/libc/sys/$(sys_dir)/machine/*.h; do \
 	    if [ -f $$i ]; then \
-	     $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/machine/`basename $$i`; \
+	     $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/machine/`basename $$i`; \
 	    else true; fi ; \
 	  done ; \
 	  for i in $(call rwildcard,$(srcdir)/libc/sys/$(sys_dir)/include/,*.h); do \
-	    f=`echo $$i | sed s:^$(srcdir)/libc/sys/$(sys_dir)/include:sys-include:`; \
+	    f=`echo $$i | sed s:^$(srcdir)/libc/sys/$(sys_dir)/include:$(newlib_header_dir):`; \
 	    $(MKDIR_P) $(DESTDIR)$(tooldir)/`dirname $$f`; \
 	    $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/`dirname $$f`; \
 	  done ; \
 	  for i in $(srcdir)/libc/sys/$(sys_dir)/machine/$(machine_dir)/include/*.h; do \
 	    if [ -f $$i ]; then \
-	     $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/sys-include/machine/`basename $$i`; \
+	     $(INSTALL_DATA) $$i $(DESTDIR)$(tooldir)/$(newlib_header_dir)/machine/`basename $$i`; \
 	    else true; fi ; \
 	  done ; \
 	  for i in $(NO_INCLUDE_LIST); do \
-	    if [ -f $(DESTDIR)$(tooldir)/sys-include/$$i ]; then \
-		rm $(DESTDIR)$(tooldir)/sys-include/$$i; \
+	    if [ -f $(DESTDIR)$(tooldir)/$(newlib_header_dir)/$$i ]; then \
+		rm $(DESTDIR)$(tooldir)/$(newlib_header_dir)/$$i; \
 	    else true; fi ; \
 	  done ; \
 	else true; fi

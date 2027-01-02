@@ -234,6 +234,17 @@ done
 # $host here, not $target.
 
 case "${host}" in
+powerpc-*-morphos*)
+	# Build once per addressing mode.  The port installs in newlib/ itself.
+	old_multidirs=${multidirs}
+	multidirs=""
+	for x in ${old_multidirs}; do
+	  case "${x}" in
+	    libnix|*/libnix|newlib|*/newlib) : ;;
+	    *) multidirs="${multidirs} ${x}" ;;
+	  esac
+	done
+	;;
 arm-*-*)
 	if [ x"$enable_fpu" = xno ]
 	then

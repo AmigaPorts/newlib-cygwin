@@ -1,4 +1,4 @@
-/* opendir, readdir, rewinddir and closedir for m68k-amigaos, with
+/* opendir, readdir, rewinddir and closedir for AmigaOS and MorphOS, with
    Examine() and ExNext().  newlib's own libc/posix versions are not
    built for this target: they need getdents().
 
@@ -13,7 +13,9 @@
 #include <dos/dos.h>
 #include <dos/dosextens.h>
 #include <proto/dos.h>
+#ifndef __MORPHOS__
 #include <inline/dos.h>
+#endif
 
 extern void __seterrno(void);
 
