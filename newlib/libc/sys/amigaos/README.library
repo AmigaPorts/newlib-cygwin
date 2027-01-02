@@ -1,0 +1,38 @@
+Optional newlib.library for classic AmigaOS
+============================================
+
+This 68000 Exec library shares the code of 63 stateless functions across
+programs.  It includes qsort, qsort_r, bsearch, fnmatch, memmem, strstr,
+strcasestr and string and wide-string operations.  The complete public
+list in newlib.def also fixes the order of the library vectors.
+
+Build with the installed m68k-amigaos tools in PATH, after installing
+newlib, libnix and libgcc.  From an out-of-tree build directory run
+
+    make -f /path/to/newlib/libc/sys/amigaos/Makefile.library PREFIX=/opt/amiga install
+    make -f /path/to/newlib/libc/sys/amigaos/Makefile.library PREFIX=/opt/amiga check
+
+The check uses volamos and exercises plain, -resident and -resident32
+programs.  SIM and SIMFLAGS select the simulator and its arguments.
+
+Copy PREFIX/m68k-amigaos/newlib.library to LIBS: on the classic Amiga.
+Link the import archive after the application objects, for example
+
+    m68k-amigaos-gcc -mcrt=newlib main.o -lnewlib -o app
+
+Only a program that links one of the stubs needs the library.  The
+compiler can inline calls.  Use -fno-builtin when checking which calls
+go through the library.  Without -lnewlib the normal static link is
+unchanged.
+
+The executable still owns startup, errno, stdio, the heap, the environment
+and thread state.  The stubs use the standard C stack ABI and preserve
+the caller's a4 across callbacks.  The library uses libnix's libinit.o
+for the Exec resident and newlib's 68000 base-relative libc.a for the
+functions.  The build checks that the result has no writable data or BSS.
+
+Startup opens the library with the program's usual __oslibversion minimum.
+Version 1.0 supports the default minimum.  A program setting a higher
+minimum than 1 fails to open this version.  Use this library only with
+the classic m68k newlib CRT.  AmigaOS 4 has its own PowerPC newlib.library
+and a different ABI.
