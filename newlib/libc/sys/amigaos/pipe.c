@@ -174,7 +174,10 @@ int pipe(int fd[2]) {
 	fh = (unsigned long)p >> 2 | PIPE;
 	for (i = 0; i < 2; i++) {
 		Close(__fh[fd[i]]);
+		/* open() in another task can replace the table.  */
+		Forbid();
 		__fh[fd[i]] = fh | (i ? WRITE_END : 0);
+		Permit();
 	}
 	return 0;
 }
@@ -307,7 +310,9 @@ int close(int file) {
 	fh = __fh[file];
 	p = pipe_of(fh);
 	/* No new user from here on.  */
+	Forbid();
 	__fh[file] = 0;
+	Permit();
 	ObtainSemaphore(&p->lock);
 	if (fh & WRITE_END)
 		p->writer = 0;
