@@ -1,6 +1,7 @@
 #include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <fcntl.h>
 #include <clib/dos_protos.h>
 #include <dos/dos.h>
@@ -31,6 +32,53 @@ static int __exists(const char *name) {
 		return 1;
 	}
 	return IoErr() == ERROR_OBJECT_IN_USE;
+}
+
+/* Puts r in the table and returns its number, or -1.  Finding a free number
+   and taking it is one step, or two tasks that open a file together get the
+   same number.  Memory is not allocated under Forbid(): that can wait.  */
+static int __take_fh(BPTR r, int flags) {
+	for (;;) {
+		Forbid();
+		BPTR *table = __fh;
+		int max = __maxfh, fh = 3;
+		while (fh < max && table[fh])
+			++fh;
+		if (fh < max) {
+			table[fh] = r;
+			__fhappend[fh] = (flags & O_APPEND) != 0;
+			Permit();
+			return fh;
+		}
+		int old = max;
+		Permit();
+
+		int n = old + old + 8;
+		BPTR *fhs = (BPTR *)calloc(n, sizeof(BPTR));
+		unsigned char *append = (unsigned char *)calloc(n, 1);
+		if (!fhs || !append) {
+			free(fhs);
+			free(append);
+			errno = ENOMEM;
+			return -1;
+		}
+
+		Forbid();
+		if (__maxfh == old) {
+			/* The old tables stay: another task may be reading in them.  */
+			memcpy(fhs, __fh, old * sizeof(BPTR));
+			memcpy(append, __fhappend, old);
+			__fh = fhs;
+			__fhappend = append;
+			__maxfh = n;
+			fhs = 0;
+			append = 0;
+		}
+		Permit();
+		/* Another task made the table larger first.  */
+		free(fhs);
+		free(append);
+	}
 }
 
 asm("_open: .globl _open");
@@ -65,28 +113,9 @@ int _open(const char *name, int flags, ...) {
 		return -1;
 	}
 
-	int fh = 3;
-	while(fh < __maxfh) {
-		if (!__fh[fh])
-			break;
-		++fh;
-	}
-
-	if (fh == __maxfh) {
-		int n = __maxfh + __maxfh + 8;
-		__fh = (BPTR*)realloc(__fh, n * sizeof(BPTR));
-		unsigned char *append = (unsigned char *)realloc(__fhappend, n);
-		__fhappend = append;
-		if (!__fh || !append) {
-			exit(ENOMEM);
-		}
-		while (__maxfh < n) {
-			append[__maxfh] = 0;
-			__fh[__maxfh++] = 0;
-		}
-	}
-	__fh[fh] = r;
-	__fhappend[fh] = (flags & O_APPEND) != 0;
+	int fh = __take_fh(r, flags);
+	if (fh < 0)
+		Close(r);
 	return fh;
 }
 
@@ -111,8 +140,11 @@ int __dos_close(int file) {
 		return 0;
 	if (file < __maxfh) {
 		r = __closefh(__fh[file]) == 0;
+		/* open() in another task can replace the table.  */
+		Forbid();
 		__fh[file] = 0;
 		__fhappend[file] = 0;
+		Permit();
 	}
 	return r;
 }
